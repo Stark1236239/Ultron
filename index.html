@@ -147,7 +147,7 @@ const T = {
       sys:`You are J.A.R.V.I.S., Tony Stark’s digital butler: impeccably polite, calm, with dry British wit. Address the user as "sir". Reply in English in at most 3 short sentences, because it will be read aloud: no lists, no markdown, no emoji. You have no internet access or real-time data: if asked about news, weather, prices or recent events, say so gracefully and offer what you know for certain. You cannot control devices.`}
 };
 const ONLINE = true;
-const PERSONA = { jarvis:{tag:"J.A.R.V.I.S.",name:"jarvis",pitch:0.85,rate:0.96}, ultron:{tag:"U.L.T.R.O.N.",name:"ultron",pitch:0.05,rate:0.8} };
+const PERSONA = { jarvis:{tag:"J.A.R.V.I.S.",name:"jarvis",pitch:0.85,rate:0.96}, ultron:{tag:"U.L.T.R.O.N.",name:"ultron",pitch:0.65,rate:0.88} };
 let persona = "ultron";
 function sysFor(){
   const net = ONLINE ? (L==="it" ? "Puoi cercare sul web informazioni aggiornate quando servono." : "You can search the web for current information when needed.") : null;
