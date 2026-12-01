@@ -76,62 +76,14 @@ button.s{padding:0 16px;border:1px solid var(--a);background:transparent;color:v
 <canvas id="holo"></canvas>
 <header>
   <div>
-    <div class="tag" id="tag">J.A.R.V.I.S.</div>
-    <div class="panel"><div id="clock">--:--:--</div><div id="date"></div></div>
-  </div>
-  <div class="panel r" id="sys"></div>
-</header>
-
-<div id="stage">
-  <svg id="hud" viewBox="0 0 400 400" aria-label="Tocca per parlare con Jarvis">
-    <defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#2fd0ff"/><stop offset="1" stop-color="#0a6f99" stop-opacity="0"/></radialGradient></defs>
-    <g fill="none" stroke="#2fd0ff">
-      <circle class="spin d" cx="200" cy="200" r="190" stroke-width="1" stroke-dasharray="2 6" opacity=".7"/>
-      <g class="spin a"><circle cx="200" cy="200" r="176" stroke-width="3" stroke-dasharray="120 60 30 60" opacity=".9"/></g>
-      <g class="spin b"><circle cx="200" cy="200" r="150" stroke-width="10" stroke-dasharray="3 7" opacity=".55"/><circle cx="200" cy="200" r="138" stroke-width="1.5" opacity=".6"/></g>
-      <g class="spin c"><circle cx="200" cy="200" r="118" stroke-width="4" stroke-dasharray="70 40 20 40" opacity=".95"/></g>
-      <circle cx="200" cy="200" r="92" stroke-width="1" opacity=".5"/>
-      <g class="spin"><path d="M200 120 L269 240 L131 240 Z" stroke-width="2" opacity=".6"/></g>
-      <g class="spin b"><path d="M200 280 L131 160 L269 160 Z" stroke-width="1.5" opacity=".4"/></g>
-    </g>
-    <g class="spin c" style="animation-duration:10s"><circle cx="200" cy="200" r="64" fill="none" style="stroke:var(--core)" stroke-width="7" stroke-dasharray="28 14" opacity=".9"/></g>
-    <circle id="core" cx="200" cy="200" r="46" fill="url(#g)"/>
-    <circle cx="200" cy="200" r="30" fill="none" style="stroke:var(--core)" stroke-width="2.5" opacity=".95"/>
-  </svg>
-  <aside id="side">
-    <div class="w"><h3>SEGNALE VOCALE</h3><div id="wave"></div></div>
-    <div class="w"><h3>DIAGNOSTICA</h3>
-      <div>REATTORE</div><div class="bar"><i></i></div>
-      <div>RETE NEURALE</div><div class="bar"><i></i></div>
-      <div>SINTESI VOCALE</div><div class="bar"><i></i></div>
-    </div>
-    <div class="w"><h3>SISTEMA</h3>
-      <p>LINK<b id="w-net">--</b></p>
-      <p>FUSO<b id="w-tz">--</b></p>
-      <p>SCHERMO<b id="w-res">--</b></p>
-      <p>ATTIVO DA<b id="w-up">--</b></p>
-      <p>RICHIESTE<b id="w-msg">0</b></p>
-    </div>
-    <div class="w"><h3>SENSORE MANI</h3><canvas id="mo" width="64" height="48" style="width:100%;display:block;image-rendering:pixelated;border:1px solid var(--line)"></canvas><p>MOTO<b id="w-mo">--</b></p></div>
-    <div class="w"><h3>RADAR</h3>
-      <svg viewBox="0 0 100 100" width="100%" style="display:block"><g fill="none" stroke="var(--a)" stroke-width=".8" opacity=".7"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="14"/><path d="M4 50H96M50 4V96" opacity=".5"/><g class="spin c" style="animation-duration:4s"><path d="M50 50L50 4" stroke-width="1.6"/><path d="M50 50L50 4A46 46 0 0 1 82 17Z" fill="var(--a)" stroke="none" opacity=".18"/></g></g><circle id="blip" cx="64" cy="34" r="2" fill="var(--a)"/></svg>
-    </div>
-  </aside>
-  <div id="status">Pronto</div>
-</div>
-
-<div id="log"></div>
-<form id="f" autocomplete="off">
-  <input type="text" id="txt" placeholder="Oppure scrivi qui…">
-  <button class="s" type="submit">INVIA</button>
-</form>
-<div class="opts">
+   <div class="opts">
   <label>Lingua
-    <select id="lang"><option value="en">English (voce britannica)</option><option value="it">Italiano</option></select>
+    <select id="lang"><option value="it">Italiano</option><option value="en">English (voce britannica)</option></select>
   </label>
   <label>Voce <select id="voice"></select></label>
   <label>Modalità <select id="persona"><option value="jarvis">Jarvis</option><option value="ultron">Ultron</option></select></label>
   <label><button type="button" class="s" id="cam" style="padding:7px 12px">Mani: OFF</button></label>
+  <label><button type="button" class="s" id="setkey" style="padding:7px 12px">Chiave AI</button></label>
   <label><input type="checkbox" id="wake"> Chiamalo per nome</label>
 </div>
 
