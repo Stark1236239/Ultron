@@ -197,7 +197,162 @@ function motion(t){
       lastGreet = t; dirs = [];
       const gr = persona === "ultron" ? (L === "it" ? "Un saluto con la mano. Quasi commovente." : "A wave. How quaint.") : (L === "it" ? "La vedo, signore. Buongiorno." : "I see you, sir. Good day.");
       add("j", gr); speak(gr);
-    }
+    }(async () => {
+  sample = async (prompt) => {
+    const key = localStorage.getItem("gkey");
+    if (!key) throw new Error("nokey");
+    const call = search => fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(Object.assign({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2048 } }, search ? { tools: [{ google_search: {} }] } : {}))
+    });
+    let r = await call(true);
+    if (r.status === 400 || r.status === 429) r = await call(false);
+    if (r.status === 401 || r.status === 403) { localStorage.removeItem("gkey"); throw new Error("auth"); }
+    if (r.status === 429) throw new Error("quota");
+    if (!r.ok) throw new Error("http");
+    const j = await r.json();
+    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+    return { text: parts.filter(x => !x.thought).map(x => x.text || "").join("").trim() };
+  };
+  sysPanel();
+})();
+
+function unlockAudio(){
+  if (!("speechSynthesis" in window)) return;
+  try {
+    if (speechSynthesis.speaking) speechSynthesis.cancel();
+    else speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+  } catch(e) {}
+}
+
+function chiediChiave(){
+  const attuale = localStorage.getItem("gkey") || "";
+  const nuova = window.prompt("Incolla la tua chiave gratuita di Google AI Studio (resta solo su questo iPad):", attuale);
+  if (nuova === null) return false;
+  const pulita = nuova.trim();
+  if (pulita) { localStorage.setItem("gkey", pulita); return true; }
+  localStorage.removeItem("gkey");
+  return false;
+}
+
+/* ---- VOCE ---- */
+function loadVoices(){
+  voices = (speechSynthesis.getVoices() || []).filter(v => v.lang && /^(en|it)/i.test(v.lang));
+  const sel = $("voice"), prev = sel.value;
+  const list = voices.filter(v => v.lang.toLowerCase().startsWith(T[L].tts));
+  list.sort((a,b) => score(b) - score(a));
+  sel.innerHTML = "";
+  list.forEach(v => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+  if (prev && list.some(v => v.voiceURI === prev)) sel.value = prev;
+  sysPanel();
+}
+function score(v){
+  let s = 0; const n = v.name.toLowerCase();
+  if (L === "en"){ if (/en[-_]gb/i.test(v.lang)) s += 10; if (/daniel|arthur|oliver|gordon/.test(n)) s += 20; }
+  else { if (/luca|cosimo/.test(n)) s += 20; }
+  if (/premium|enhanced|migliorata|potenziata/.test(n)) s += 5;
+  return s;
+}
+function speak(text, done){
+  if (!("speechSynthesis" in window)) { done && done(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[*_#`]/g, ""));
+  const v = voices.find(x => x.voiceURI === $("voice").value);
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = T[L].sr;
+  u.rate = PERSONA[persona].rate; u.pitch = PERSONA[persona].pitch;
+  u.onstart = () => setState("speak", "speak");
+  const end = () => { setState("", wakeMode ? "wake" : "ready"); done && done(); };
+  u.onend = end; u.onerror = end;
+  speechSynthesis.speak(u);
+}
+
+/* ---- CERVELLO ---- */
+function rispostaLocale(q){
+  const s = q.toLowerCase();
+  if (s.includes("ora") || s.includes("ore")) return "Sono le " + new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"}) + ".";
+  if (s.includes("ciao") || s.includes("salve") || s.includes("buongiorno")) return persona === "ultron" ? "Salve. Premi il tasto Chiave AI in basso per darmi piena coscienza." : "Buongiorno, signore. Prema il tasto Chiave AI in basso per attivarmi.";
+  return "Manca la chiave di Google AI Studio. Tocca Chiave AI in basso per collegarmi, oppure chiedimi che ore sono.";
+}
+
+async function ask(q){
+  if (!q || busy) return;
+  add("u", q);
+  if (!sample) { add("j", T[L].nogo); return; }
+  busy = true; stopRec();
+  history.push("User: " + q);
+  setState("think", "think");
+  const b = add("j", "…");
+  const now = new Date().toLocaleString(L === "it" ? "it-IT" : "en-GB");
+  try {
+    const r = await sample(sysFor() + "\nCurrent local date and time: " + now + "\n\nConversation so far:\n" + history.slice(-12).join("\n") + "\n\nReply now to the user’s last message.", { cache: false, modelTier: "quick" });
+    const a = (r.text || "").trim() || "…";
+    b.textContent = a; history.push("Assistant: " + a); busy = false;
+    speak(a, () => { if (wakeMode) startRec(); });
+  } catch(e) {
+    busy = false;
+    let msg = T[L].err;
+    if (e.message === "nokey") msg = rispostaLocale(q);
+    else if (e.message === "auth") msg = "La chiave API non è valida. Tocca Chiave AI in basso per reinserirla.";
+    else if (e.message === "quota") msg = "Limite di richieste gratuite raggiunto. Riprova tra un minuto.";
+    b.textContent = msg; setState("", "ready"); speak(msg);
+  }
+}
+
+/* ---- ASCOLTO ---- */
+function startRec(){
+  if (!SR || listening || busy) return;
+  rec = new SR(); rec.lang = T[L].sr; rec.interimResults = false; rec.continuous = wakeMode;
+  rec.onstart = () => { listening = true; setState("listen", wakeMode ? "wake" : "listen"); };
+  rec.onresult = ev => {
+    const t = ev.results[ev.results.length - 1][0].transcript.trim();
+    if (!t) return;
+    if (wakeMode) {
+      const nm = PERSONA[persona].name, i = t.toLowerCase().indexOf(nm); if (i === -1) return;
+      ask(t.slice(i + nm.length).replace(/^[\s,.:;!?-]+/, "") || (L === "it" ? "Sei lì?" : "Are you there?"));
+    } else ask(t);
+  };
+  rec.onerror = (ev) => {
+    listening = false;
+    if (ev.error === "not-allowed") add("j", "Permesso microfono negato: controlla Safari nelle Impostazioni dell'iPad.");
+    setState("", "ready");
+  };
+  rec.onend = () => { listening = false; if (wakeMode && !busy) setTimeout(startRec, 300); else if (!busy) setState("", "ready"); };
+  try { rec.start(); } catch(e) {}
+}
+function stopRec(){ if (rec) { rec.onend = null; try { rec.stop(); } catch(e) {} } listening = false; }
+
+$("hud").addEventListener("click", () => {
+  unlockAudio();
+  if (listening) { stopRec(); setState("", "ready"); } else startRec();
+});
+$("setkey").addEventListener("click", () => {
+  unlockAudio();
+  if (chiediChiave()) {
+    const msg = L === "it" ? "Chiave collegata. Ora possiamo parlare." : "Key linked. We may speak now.";
+    add("j", msg); speak(msg);
+  }
+});
+$("wake").addEventListener("change", e => { unlockAudio(); wakeMode = e.target.checked; stopRec(); if (wakeMode) startRec(); else setState("", "ready"); });
+$("persona").addEventListener("change", e => {
+  unlockAudio();
+  persona = e.target.value; history = []; stopRec();
+  document.documentElement.dataset.persona = persona;
+  $("tag").textContent = PERSONA[persona].tag; document.title = PERSONA[persona].tag;
+  const g = persona === "ultron" ? (L==="it" ? "Io sono Ultron." : "I am Ultron.") : (L==="it" ? "Sono a sua disposizione, signore." : "At your service, sir.");
+  add("j", g); speak(g);
+});
+$("lang").addEventListener("change", e => { L = e.target.value; stopRec(); loadVoices(); setState("", "ready"); });
+$("voice").addEventListener("change", () => { unlockAudio(); sysPanel(); speak(L === "it" ? "Sono a sua disposizione." : "At your service, sir."); });
+$("f").addEventListener("submit", e => { e.preventDefault(); unlockAudio(); const v = $("txt").value.trim(); $("txt").value = ""; if (v) ask(v); });
+
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+if (!SR) { $("status").textContent = "Riconoscimento vocale non supportato: usa la tastiera"; }
+$("lang").value = L;
+$("persona").value = persona; document.documentElement.dataset.persona = persona;
+$("tag").textContent = PERSONA[persona].tag; document.title = PERSONA[persona].tag;
+add("j", persona === "ultron" ? (L==="it" ? "Io sono Ultron. Parla, se ne hai il coraggio." : "I am Ultron. Speak, if you dare.") : T[L].hello); setState("", "ready");
+</script>
   }
   prevG = g;
 }
@@ -259,117 +414,6 @@ function holoLoop(t){
 try { $("w-tz").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone.split("/").pop().replace("_", " ").toUpperCase(); } catch(e) {}
 $("w-res").textContent = screen.width + "×" + screen.height;
 
-(async () => {
-  sample = async (prompt) => {
-    let key = localStorage.getItem("gkey");
-    if (!key) { key = (window.prompt("Incolla la tua chiave gratuita di Google AI Studio (resta solo su questo iPad):") || "").trim(); if (!key) throw new Error("nokey"); localStorage.setItem("gkey", key); }
-    const call = search => fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify(Object.assign({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 500 } }, search ? { tools: [{ google_search: {} }] } : {}))
-    });
-    let r = await call(true);
-    if (r.status === 400 || r.status === 429) r = await call(false);
-    if (r.status === 401 || r.status === 403) { localStorage.removeItem("gkey"); throw new Error("auth"); }
-    if (!r.ok) throw new Error("http");
-    const j = await r.json();
-    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-    return { text: parts.map(x => x.text || "").join("").trim() };
-  };
-  sysPanel();
-})();
-
-/* ---- VOCE ---- */
-function loadVoices(){
-  voices = (speechSynthesis.getVoices() || []).filter(v => v.lang && /^(en|it)/i.test(v.lang));
-  const sel = $("voice"), prev = sel.value;
-  const list = voices.filter(v => v.lang.toLowerCase().startsWith(T[L].tts));
-  list.sort((a,b) => score(b) - score(a));
-  sel.innerHTML = "";
-  list.forEach(v => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
-  if (prev && list.some(v => v.voiceURI === prev)) sel.value = prev;
-  sysPanel();
-}
-function score(v){
-  let s = 0; const n = v.name.toLowerCase();
-  if (L === "en"){ if (/en[-_]gb/i.test(v.lang)) s += 10; if (/daniel|arthur|oliver|gordon/.test(n)) s += 20; }
-  else { if (/luca|cosimo/.test(n)) s += 20; }
-  if (/premium|enhanced|migliorata|potenziata/.test(n)) s += 5;
-  return s;
-}
-function speak(text, done){
-  if (!("speechSynthesis" in window)) { done && done(); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[*_#`]/g, ""));
-  const v = voices.find(x => x.voiceURI === $("voice").value);
-  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = T[L].sr;
-  u.rate = PERSONA[persona].rate; u.pitch = PERSONA[persona].pitch;
-  u.onstart = () => setState("speak", "speak");
-  const end = () => { setState("", wakeMode ? "wake" : "ready"); done && done(); };
-  u.onend = end; u.onerror = end;
-  speechSynthesis.speak(u);
-}
-
-/* ---- CERVELLO ---- */
-async function ask(q){
-  if (!q || busy) return;
-  add("u", q);
-  if (!sample) { add("j", T[L].nogo); return; }
-  busy = true; stopRec();
-  history.push("User: " + q);
-  setState("think", "think");
-  const b = add("j", "…");
-  const now = new Date().toLocaleString(L === "it" ? "it-IT" : "en-GB");
-  try {
-    const r = await sample(sysFor() + "\nCurrent local date and time: " + now + "\n\nConversation so far:\n" + history.slice(-12).join("\n") + "\n\nReply now as Jarvis to the user’s last message.", { cache: false, modelTier: "quick" });
-    const a = (r.text || "").trim() || "…";
-    b.textContent = a; history.push("Jarvis: " + a); busy = false;
-    speak(a, () => { if (wakeMode) startRec(); });
-  } catch(e) {
-    busy = false; b.textContent = T[L].err; setState("", "ready");
-  }
-}
-
-/* ---- ASCOLTO ---- */
-function startRec(){
-  if (!SR || listening || busy) return;
-  rec = new SR(); rec.lang = T[L].sr; rec.interimResults = false; rec.continuous = wakeMode;
-  rec.onstart = () => { listening = true; setState("listen", wakeMode ? "wake" : "listen"); };
-  rec.onresult = ev => {
-    const t = ev.results[ev.results.length - 1][0].transcript.trim();
-    if (!t) return;
-    if (wakeMode) {
-      const nm = PERSONA[persona].name, i = t.toLowerCase().indexOf(nm); if (i === -1) return;
-      ask(t.slice(i + nm.length).replace(/^[\s,.:;!?-]+/, "") || (L === "it" ? "Sei lì?" : "Are you there?"));
-    } else ask(t);
-  };
-  rec.onerror = () => { listening = false; };
-  rec.onend = () => { listening = false; if (wakeMode && !busy) setTimeout(startRec, 300); else if (!busy) setState("", "ready"); };
-  try { rec.start(); } catch(e) {}
-}
-function stopRec(){ if (rec) { rec.onend = null; try { rec.stop(); } catch(e) {} } listening = false; }
-
-$("hud").addEventListener("click", () => {
-  if ("speechSynthesis" in window && speechSynthesis.speaking) speechSynthesis.cancel();
-  if (listening) { stopRec(); setState("", "ready"); } else startRec();
-});
-$("wake").addEventListener("change", e => { wakeMode = e.target.checked; stopRec(); if (wakeMode) startRec(); else setState("", "ready"); });
-$("persona").addEventListener("change", e => {
-  persona = e.target.value; history = []; stopRec();
-  document.documentElement.dataset.persona = persona;
-  $("tag").textContent = PERSONA[persona].tag; document.title = PERSONA[persona].tag;
-  const g = persona === "ultron" ? (L==="it" ? "Io sono Ultron." : "I am Ultron.") : (L==="it" ? "Sono a sua disposizione, signore." : "At your service, sir.");
-  add("j", g); speak(g);
-});
-$("lang").addEventListener("change", e => { L = e.target.value; stopRec(); loadVoices(); setState("", "ready"); });
-$("voice").addEventListener("change", () => { sysPanel(); speak(L === "it" ? "Sono a sua disposizione." : "At your service, sir."); });
-$("f").addEventListener("submit", e => { e.preventDefault(); const v = $("txt").value.trim(); $("txt").value = ""; if (v) ask(v); });
-
-if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-if (!SR) { $("status").textContent = "Riconoscimento vocale non supportato: usa la tastiera"; }
-$("persona").value = persona; document.documentElement.dataset.persona = persona;
-$("tag").textContent = PERSONA[persona].tag; document.title = PERSONA[persona].tag;
-add("j", persona === "ultron" ? (L==="it" ? "Io sono Ultron. Parla, se ne hai il coraggio." : "I am Ultron. Speak, if you dare.") : T[L].hello); setState("", "ready");
-</script>
+>
 </body>
 </html>
