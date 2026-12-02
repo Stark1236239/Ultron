@@ -1,1 +1,1688 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="U.L.T.R.O.N.">
+<meta name="color-scheme" content="dark">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23120403'/%3E%3Ccircle cx='90' cy='90' r='64' fill='none' stroke='%23ff3b2f' stroke-width='6' stroke-dasharray='28 12'/%3E%3Ccircle cx='90' cy='90' r='38' fill='none' stroke='%23ff9a1f' stroke-width='4'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23ff4d00'/%3E%3C/svg%3E">
+<title>U.L.T.R.O.N.</title>
+<style>
+:root{color-scheme:dark;--bg:#020a12;--fg:#cdefff;--muted:#5e93b3;--a:#2fd0ff;--a2:#0a6f99;--line:rgba(47,208,255,.28);--glow:rgba(47,208,255,.5);--core:#2fd0ff;--core2:#0a6f99;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-persona="ultron"]{--bg:#120403;--a:#ff3b2f;--a2:#7a1008;--line:rgba(255,59,47,.32);--glow:rgba(255,59,47,.58);--fg:#ffe1dc;--muted:#b96d64;--core:#ff9a1f;--core2:#ff4d00}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 35%,#07263a 0%,var(--bg) 68%);color:var(--fg);font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;overflow:hidden}
+:root[data-persona="ultron"] body{background:radial-gradient(ellipse at 50% 35%,#3d0c07 0%,var(--bg) 68%)}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:42px 42px;opacity:.14;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 4px);pointer-events:none}
+.corner{position:fixed;width:24px;height:24px;border:2px solid var(--a);opacity:.65;pointer-events:none;z-index:5}
+.c-tl{top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;border-right:0;border-bottom:0}
+.c-tr{top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;border-left:0;border-bottom:0}
+.c-bl{bottom:calc(env(safe-area-inset-bottom,0px) + 6px);left:8px;border-right:0;border-top:0}
+.c-br{bottom:calc(env(safe-area-inset-bottom,0px) + 6px);right:8px;border-left:0;border-top:0}
 
+header{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 18px 0;position:relative;z-index:3;gap:12px}
+.tag{font-size:11px;letter-spacing:.32em;color:var(--a);text-shadow:0 0 10px var(--glow)}
+.subtag{font-size:9px;letter-spacing:.2em;color:var(--muted);margin-top:2px}
+.panel{font-size:10px;line-height:1.6;color:var(--muted);letter-spacing:.08em}
+.panel b{color:var(--a);font-weight:600}
+.panel.r{text-align:right}
+#clock{font-size:22px;color:var(--a);letter-spacing:.12em;text-shadow:0 0 12px var(--glow);margin-bottom:1px}
+
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
+#centerhud{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+#hud{height:min(82%,360px);aspect-ratio:1;max-width:84vw;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
+#hud g{stroke:var(--a)}
+#g stop:nth-child(2){stop-color:var(--core)}
+#g stop:nth-child(3){stop-color:var(--core2)}
+#core{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 16px var(--core))}
+.spin{transform-box:fill-box;transform-origin:center;animation:rot 40s linear infinite}
+.spin.a{animation-duration:32s}
+.spin.b{animation-duration:22s;animation-direction:reverse}
+.spin.c{animation-duration:12s}
+.spin.d{animation-duration:55s;animation-direction:reverse}
+@keyframes rot{to{transform:rotate(360deg)}}
+body.listen .spin{animation-duration:7s}
+body.listen .spin.b{animation-duration:5s}
+body.think .spin.c{animation-duration:1.8s}
+body.think .spin.a{animation-duration:4s}
+body.speak #core{animation:beat .38s ease-in-out infinite}
+body.listen #core{animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.22);filter:drop-shadow(0 0 26px var(--a))}}
+
+#status{margin-top:3px;text-align:center;font-size:11px;letter-spacing:.26em;color:var(--a);text-shadow:0 0 8px var(--glow);text-transform:uppercase}
+#timerBar{display:none;margin-top:4px;padding:3px 10px;border:1px solid var(--core);background:rgba(0,0,0,.6);color:var(--core);font-size:11px;border-radius:4px;cursor:pointer}
+#timerBar.on{display:inline-block}
+#tapHint{margin-top:4px;padding:5px 12px;border:1px solid var(--a);background:rgba(0,0,0,.55);color:var(--a);font-size:10px;letter-spacing:.14em;border-radius:999px;cursor:pointer;animation:pulseHint 2s infinite}
+#tapHint.hide{display:none}
+@keyframes pulseHint{50%{box-shadow:0 0 14px var(--glow);opacity:.78}}
+
+.wing{position:absolute;top:50%;transform:translateY(-50%);width:218px;display:flex;flex-direction:column;gap:7px;font-size:10px;color:var(--muted);letter-spacing:.07em;z-index:3;max-height:95%;overflow-y:auto}
+#leftwing{left:14px}
+#side{right:14px}
+.w{border:1px solid var(--line);border-left:3px solid var(--a);padding:7px 9px;background:rgba(2,10,18,.58);backdrop-filter:blur(4px)}
+:root[data-persona="ultron"] .w{background:rgba(22,5,4,.62)}
+.w h3{margin:0 0 5px;font-size:9px;letter-spacing:.2em;color:var(--a);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.w p{margin:0;line-height:1.58}.w p b{color:var(--fg);font-weight:500;float:right}
+#wave{display:flex;gap:3px;align-items:center;height:30px}
+#wave i{flex:1;background:var(--a);height:4px;transition:height .08s;opacity:.88}
+#neural{width:100%;height:52px;display:block}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.qgrid button{padding:5px 3px;font-size:9.5px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font-family:inherit;letter-spacing:.04em;border-radius:3px;cursor:pointer}
+.qgrid button:active{border-color:var(--a);color:var(--a)}
+.glist{line-height:1.48;font-size:9.5px}
+.glist b{color:var(--a)}
+#gestBadge{color:#fff;font-weight:700}
+#devlist{max-height:66px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.devitem{display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:2px;color:var(--fg);font-size:9.5px}
+.devitem span:last-child{color:var(--a);white-space:nowrap}
+#wxbox{cursor:pointer}
+
+#log{height:20vh;max-height:195px;overflow-y:auto;padding:8px 18px;position:relative;z-index:3;font-size:13.5px;line-height:1.48;border-top:1px solid var(--line);background:rgba(2,10,18,.72)}
+:root[data-persona="ultron"] #log{background:rgba(16,4,3,.75)}
+.m{margin:5px 0;white-space:pre-wrap;word-break:break-word}
+.m.u{color:var(--muted)}
+.m.u::before{content:"> "}
+.m.j{color:var(--fg)}
+.m.j::before{content:"J.A.R.V.I.S. ▸ ";color:var(--a)}
+:root[data-persona="ultron"] .m.j::before{content:"U.L.T.R.O.N. ▸ "}
+.thumb{display:block;max-width:130px;max-height:92px;border:1px solid var(--line);border-radius:4px;margin-top:4px}
+.actbtn{display:inline-block;margin-top:5px;margin-right:6px;padding:5px 10px;border:1px solid var(--core);color:var(--core);text-decoration:none;border-radius:4px;font-size:12px}
+.codebox{margin:8px 0 4px;border:1px solid var(--a);background:rgba(0,0,0,.72);border-radius:6px;overflow:hidden}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:rgba(255,255,255,.05);border-bottom:1px solid var(--line);font-size:11px;color:var(--a);flex-wrap:wrap}
+.codebtns{display:flex;gap:6px}
+.codebtns button{padding:4px 8px;font-size:11px;border:1px solid var(--a);background:transparent;color:var(--a);border-radius:3px;font-family:inherit;cursor:pointer}
+.codebox pre{margin:0;padding:10px;overflow-x:auto;font-size:12px;line-height:1.45;color:#f5f5f5;max-height:210px}
+
+#attbar{display:none;align-items:center;gap:8px;padding:4px 18px 0;font-size:12px;color:var(--a);z-index:3}
+#attbar.on{display:flex}
+#attbar img{height:30px;border-radius:3px;border:1px solid var(--a)}
+#attbar button{padding:3px 8px;border:1px solid var(--a);background:transparent;color:var(--a);border-radius:3px;font-family:inherit;font-size:11px}
+
+form{display:flex;gap:5px;padding:6px 18px;position:relative;z-index:3;align-items:center}
+input[type=text],select{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);background:rgba(7,38,58,.55);color:var(--fg);font:15px inherit;font-family:inherit;border-radius:4px}
+:root[data-persona="ultron"] input[type=text],:root[data-persona="ultron"] select{background:rgba(58,11,7,.55)}
+button.s{padding:9px 10px;border:1px solid var(--a);background:transparent;color:var(--a);font-family:inherit;letter-spacing:.08em;border-radius:4px;font-size:11px;white-space:nowrap;cursor:pointer}
+.opts{display:flex;gap:7px;flex-wrap:wrap;padding:0 18px 10px;position:relative;z-index:3;font-size:11px;color:var(--muted);align-items:center}
+.opts select{flex:0 1 auto;padding:5px 6px;font-size:11.5px;max-width:44%}
+.opts label{display:flex;align-items:center;gap:4px}
+.opts button.s{padding:5px 8px;font-size:11px}
+
+#cambox{display:none;position:absolute;left:14px;top:8px;width:146px;border:1px solid var(--a);background:rgba(0,0,0,.88);border-radius:6px;overflow:hidden;z-index:6;box-shadow:0 0 14px var(--glow)}
+#cambox.on{display:block}
+#camvid{width:100%;height:106px;object-fit:cover;display:block}
+.camctrl{display:flex;justify-content:space-between;padding:4px 6px;gap:4px}
+.camctrl button{flex:1;padding:3px;font-size:10px;border:1px solid var(--line);background:transparent;color:var(--a);border-radius:3px;font-family:inherit}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(6,4,8,.95);z-index:45;flex-direction:column;padding:calc(env(safe-area-inset-top,10px) + 12px) 16px 16px;gap:10px;overflow:auto}
+.modal.on{display:flex}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--a);font-size:12px;letter-spacing:.18em;border-bottom:1px solid var(--line);padding-bottom:8px}
+.mbox{max-width:660px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.card{border:1px solid var(--line);padding:10px;border-radius:5px;background:rgba(255,255,255,.03)}
+#scanWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#000;border-radius:6px;overflow:hidden}
+#scanCanvas{max-width:100%;max-height:100%;object-fit:contain}
+#scanRes{max-height:110px;overflow-y:auto;font-size:12px;color:var(--fg);border:1px solid var(--line);padding:8px 10px;border-radius:4px}
+#runframe{flex:1;width:100%;border:1px solid var(--a);border-radius:6px;background:#fff}
+
+#stealth{display:none;position:fixed;inset:0;background:#020202;z-index:90;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+#stealth.on{display:flex}
+.sdot{width:18px;height:18px;border-radius:50%;background:var(--a);opacity:.35;box-shadow:0 0 18px var(--a);animation:beat 3s infinite}
+
+#holo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;z-index:0;transition:opacity .6s;pointer-events:none}
+:root[data-ar="1"] #bg{opacity:.42}
+:root[data-ar="1"] #hud{opacity:.38}
+
+@media (max-width:960px){
+  #stage{flex-direction:column;gap:6px;overflow-y:auto;justify-content:flex-start;padding-top:4px}
+  #centerhud{height:auto;flex:0 0 auto}
+  #hud{height:auto;width:min(42vw,210px)}
+  .wing{position:static;transform:none;width:100%;flex-direction:row;padding:0 14px;overflow-x:auto;gap:8px;max-height:none}
+  .w{flex:0 0 180px}
+}
+</style>
+</head>
+<body>
+<div class="corner c-tl"></div><div class="corner c-tr"></div>
+<div class="corner c-bl"></div><div class="corner c-br"></div>
+<canvas id="holo"></canvas>
+
+<header>
+  <div>
+    <div class="tag" id="tag">U.L.T.R.O.N.</div>
+    <div class="subtag">STARK NEURAL TACTICAL INTERFACE • MARK XI</div>
+    <div class="panel"><div id="clock">--:--:--</div><div id="date"></div></div>
+  </div>
+  <div class="panel r" id="sys"></div>
+</header>
+
+<div id="stage">
+  <div id="cambox">
+    <video id="camvid" muted playsinline autoplay></video>
+    <div class="camctrl">
+      <button type="button" id="camflip">🔄 Gira</button>
+      <button type="button" id="camsnap">📸 Scatta</button>
+      <button type="button" id="camclose">✕</button>
+    </div>
+  </div>
+
+  <aside id="leftwing" class="wing">
+    <div class="w"><h3>RETE NEURALE <b id="w-fps">LIVE</b></h3><canvas id="neural" width="184" height="52"></canvas></div>
+    <div class="w"><h3>PROTOCOLLI RAPIDI</h3>
+      <div class="qgrid">
+        <button type="button" id="q-brief">☀️ Briefing</button>
+        <button type="button" id="q-news">🌍 Notizie</button>
+        <button type="button" id="q-see">📷 Guarda</button>
+        <button type="button" id="q-scan">📡 Scan Disp.</button>
+        <button type="button" id="q-mem">🧠 Memoria</button>
+        <button type="button" id="q-notes">📝 Note</button>
+        <button type="button" id="q-audio">🎧 Audio</button>
+        <button type="button" id="q-stealth">🛡️ Stealth</button>
+        <button type="button" id="q-smart">🏠 Smart</button>
+        <button type="button" id="q-ble">📶 BLE</button>
+      </div>
+    </div>
+    <div class="w"><h3>GESTI MANO (21 PUNTI)</h3>
+      <div class="glist">
+        <b>☝️ 1 Dito</b> Parla • <b>✊ Pugno</b> Stop<br>
+        <b>✌️ 2 Dita</b> Notizie • <b>🤟 3</b> Scan AR<br>
+        <b>👍 Pollice</b> Modo • <b>🖐️ Aperta</b> Muovi
+      </div>
+    </div>
+  </aside>
+
+  <div id="centerhud">
+    <svg id="hud" viewBox="0 0 400 400" aria-label="Tocca per parlare">
+      <defs>
+        <radialGradient id="g" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#2fd0ff"/><stop offset="1" stop-color="#0a6f99" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="#2fd0ff">
+        <g id="ticks" opacity=".55"></g>
+        <circle class="spin d" cx="200" cy="200" r="192" stroke-width="1" stroke-dasharray="2 6" opacity=".75"/>
+        <g class="spin a"><circle cx="200" cy="200" r="176" stroke-width="3.2" stroke-dasharray="90 35 18 35" opacity=".92"/></g>
+        <g class="spin b">
+          <circle cx="200" cy="200" r="154" stroke-width="9" stroke-dasharray="3 8" opacity=".55"/>
+          <circle cx="200" cy="200" r="140" stroke-width="1.5" stroke-dasharray="40 20" opacity=".65"/>
+        </g>
+        <g class="spin c"><circle cx="200" cy="200" r="120" stroke-width="4" stroke-dasharray="70 32 16 32" opacity=".95"/></g>
+        <circle cx="200" cy="200" r="96" stroke-width="1" stroke-dasharray="4 4" opacity=".55"/>
+        <path d="M52 140 L36 140 L36 260 L52 260 M348 140 L364 140 L364 260 L348 260" stroke-width="2" opacity=".7"/>
+        <path d="M200 18 L200 42 M200 358 L200 382 M18 200 L42 200 M358 200 L382 200" stroke-width="1.5" opacity=".7"/>
+        <g class="spin"><path d="M200 116 L273 242 L127 242 Z" stroke-width="1.8" opacity=".55"/></g>
+        <g class="spin b"><path d="M200 284 L127 158 L273 158 Z" stroke-width="1.4" opacity=".38"/></g>
+      </g>
+      <g id="audiovis" fill="none" style="stroke:var(--core)" opacity=".9"></g>
+      <g class="spin c" style="animation-duration:9s"><circle cx="200" cy="200" r="64" fill="none" style="stroke:var(--core)" stroke-width="7" stroke-dasharray="26 12" opacity=".92"/></g>
+      <circle id="core" cx="200" cy="200" r="44" fill="url(#g)"/>
+      <circle cx="200" cy="200" r="30" fill="none" style="stroke:var(--core)" stroke-width="2.5" opacity=".95"/>
+    </svg>
+    <div id="status">Pronto</div>
+    <div id="timerBar" title="Tocca per annullare il timer">⏱️ --:--</div>
+    <button type="button" id="tapHint">🎙️ TOCCA QUI UNA VOLTA PER ATTIVARE AUDIO, MICROFONO E SCHERMO</button>
+  </div>
+
+  <aside id="side" class="wing">
+    <div class="w"><h3>SEGNALE VOCALE</h3><div id="wave"></div></div>
+    <div class="w" id="wxbox"><h3>AMBIENTE <b id="wxCity">IMPOSTA CITTÀ</b></h3>
+      <p>METEO<b id="wxTemp">--</b></p>
+      <p>VENTO<b id="wxWind">--</b></p>
+      <p>SCHERMO<b id="w-wake">STANDBY</b></p>
+    </div>
+    <div class="w"><h3>DISPOSITIVI <b id="w-dev">0</b></h3>
+      <div id="devlist"><div style="color:var(--muted)">Premi 📡 Scan Disp.</div></div>
+    </div>
+    <div class="w"><h3>SENSORE MANI <b id="gestBadge">--</b></h3>
+      <canvas id="mo" width="128" height="96" style="width:100%;display:block;border:1px solid var(--line);background:rgba(2,10,18,.85)"></canvas>
+      <p>STATO<b id="w-mo">OFF</b></p>
+    </div>
+    <div class="w"><h3>SISTEMA & RADAR</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="flex:1">
+          <p>LINK<b id="w-net">--</b></p>
+          <p>ENERGIA<b id="w-bat">100%</b></p>
+          <p>MEM / NOTE<b id="w-mem">0/0</b></p>
+        </div>
+        <svg viewBox="0 0 100 100" width="52" height="52" style="flex:0 0 52px"><g fill="none" stroke="var(--a)" stroke-width="1" opacity=".8"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="14"/><path d="M4 50H96M50 4V96" opacity=".5"/><g class="spin c" style="animation-duration:4s"><path d="M50 50L50 4" stroke-width="2"/><path d="M50 50L50 4A46 46 0 0 1 82 17Z" fill="var(--a)" stroke="none" opacity=".22"/></g></g><g id="radarBlips"><circle id="blip" cx="64" cy="34" r="2.5" fill="var(--a)"/><circle id="blip2" cx="35" cy="64" r="2" fill="var(--core)"/></g></svg>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="log"></div>
+<div id="attbar"><img id="attimg" alt="Allegato"><span id="attlabel">Pronto</span><button type="button" id="attdel">Rimuovi ×</button></div>
+<form id="f" autocomplete="off">
+  <button type="button" class="s" id="see" title="Fotocamera">📷</button>
+  <button type="button" class="s" id="imgbtn" title="Foto">🖼️</button>
+  <button type="button" class="s" id="filebtn" title="File testo/codice">📄</button>
+  <input type="file" id="imgin" accept="image/*" hidden>
+  <input type="file" id="filein" accept=".txt,.md,.html,.htm,.css,.js,.json,.py,.csv,.xml,.log" hidden>
+  <input type="text" id="txt" placeholder="Scrivi o parla senza toccare…">
+  <button class="s" type="submit">INVIA</button>
+</form>
+<div class="opts">
+  <label>Ascolto
+    <select id="listenMode">
+      <option value="wake">Frase ("Buongiorno papà è a casa" / Ultron)</option>
+      <option value="always">Libero (senza tocco)</option>
+      <option value="manual">Manuale (tocca reattore)</option>
+    </select>
+  </label>
+  <label>Lingua
+    <select id="lang"><option value="it">Italiano</option><option value="en">English (UK)</option></select>
+  </label>
+  <label>Voce unica
+    <select id="vmode"><option value="ai">Originale AI (Unica)</option><option value="sys">Sistema iPad (Unica)</option></select>
+  </label>
+  <label><select id="voice"></select></label>
+  <label>Modalità <select id="persona"><option value="ultron">Ultron</option><option value="jarvis">Jarvis</option></select></label>
+  <label><button type="button" class="s" id="cam">Mani: OFF</button></label>
+  <label><button type="button" class="s" id="sfxbtn">🔊 SFX: ON</button></label>
+  <label><button type="button" class="s" id="setkey">Chiave AI</button></label>
+</div>
+
+<div id="memp" class="modal"></div>
+
+<div id="notesModal" class="modal">
+  <div class="mbox">
+    <div class="mhead"><span>ARCHIVIO NOTE STARK</span><button type="button" class="s" id="notesClose">CHIUDI ✕</button></div>
+    <div style="display:flex;gap:6px">
+      <input type="text" id="noteInput" placeholder="Scrivi una nuova nota veloce…">
+      <button type="button" class="s" id="noteAdd">+ SALVA</button>
+    </div>
+    <div id="notesList" class="mbox"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="s" id="notesExport">💾 Esporta .TXT</button>
+      <button type="button" class="s" id="notesClear">🗑️ Svuota Note</button>
+    </div>
+  </div>
+</div>
+
+<div id="audioModal" class="modal">
+  <div class="mbox">
+    <div class="mhead"><span>AUDIO FOCUS & EQUALIZZATORE</span><button type="button" class="s" id="audioClose">CHIUDI ✕</button></div>
+    <div class="card" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="s" id="ambReactor">⚛️ Sala Reattore</button>
+      <button type="button" class="s" id="ambRain">🌧️ Pioggia Tattica</button>
+      <button type="button" class="s" id="ambFocus">🧠 Focus 40Hz</button>
+      <button type="button" class="s" id="ambMp3">🎵 Carica MP3 iPad</button>
+      <input type="file" id="mp3in" accept="audio/*" hidden>
+      <button type="button" class="s" id="ambStop">⏹️ Stop Audio</button>
+    </div>
+    <div class="card" style="font-size:12px;color:var(--muted)">Stato audio: <b id="ambState" style="color:var(--a)">Spento</b> (gli anelli del reattore ballano a tempo con il suono!).</div>
+  </div>
+</div>
+
+<div id="smartModal" class="modal">
+  <div class="mbox">
+    <div class="mhead"><span>PONTE SMART HOME / PC (WEBHOOK)</span><button type="button" class="s" id="smartClose">CHIUDI ✕</button></div>
+    <div class="card" style="font-size:12px;color:var(--muted);line-height:1.5">Collega una parola vocale (es. <b>luce</b> o <b>pc</b>) a un tuo link di <i>Home Assistant</i>, <i>IFTTT</i> o server locale. Resta salvato solo su questo iPad.</div>
+    <div class="card" style="display:flex;gap:6px;flex-wrap:wrap">
+      <input type="text" id="whKey" placeholder="Parola comando (es. luce)" style="flex:1 1 140px">
+      <input type="text" id="whUrl" placeholder="https://... (URL Webhook)" style="flex:2 1 220px">
+      <button type="button" class="s" id="whAdd">+ AGGIUNGI</button>
+    </div>
+    <div id="whList" class="mbox"></div>
+  </div>
+</div>
+
+<div id="scanModal" class="modal">
+  <div class="mhead">
+    <span>SCANSIONE TATTICA DISPOSITIVI (AR)</span>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="s" id="scanRe">🔄 Riscansiona</button>
+      <button type="button" class="s" id="scanClose">CHIUDI ✕</button>
+    </div>
+  </div>
+  <div id="scanWrap"><canvas id="scanCanvas"></canvas></div>
+  <div id="scanRes">Analisi in corso…</div>
+</div>
+
+<div id="morn" style="display:none;position:fixed;inset:0;z-index:30;background:rgba(12,4,4,.96);flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px">
+  <div class="tag" style="font-size:14px">BUONGIORNO</div>
+  <div style="font-size:14px;color:var(--muted);max-width:420px;line-height:1.6">Il tuo briefing mattutino è pronto: meteo, mondo, Italia, economia, tecnologia e sport.</div>
+  <button type="button" class="s" id="mgo" style="padding:14px 28px;font-size:15px">AVVIA IL BRIEFING</button>
+  <div style="display:flex;gap:10px"><button type="button" class="s" id="mlater">Più tardi</button><button type="button" class="s" id="mcity">Città</button></div>
+</div>
+
+<div id="runner" class="modal">
+  <div class="mhead"><span>ESECUZIONE CODICE & VISTA 3D</span><button type="button" class="s" id="runclose">CHIUDI ✕</button></div>
+  <iframe id="runframe" sandbox="allow-scripts"></iframe>
+</div>
+
+<div id="stealth">
+  <div class="sdot"></div>
+  <div style="font-size:11px;letter-spacing:.3em;color:var(--muted)">PROTOCOLLO FANTASMA ATTIVO</div>
+  <div id="stealthClock" style="font-size:28px;color:var(--a)">--:--</div>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button type="button" class="s" id="stealthUnlock">🔓 SBLOCCA CON PIN</button>
+    <button type="button" class="s" id="stealthPinSet">⚙️ CAMBIA PIN</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const T = {
+  it:{sr:"it-IT",tts:"it",ready:"Pronto",listen:"Ti ascolto",think:"Elaboro",speak:"Parlo",wake:"In ascolto: “Buongiorno papà è a casa”",conv:"Conversazione attiva",
+      hello:"Buongiorno, signore. Sono a sua disposizione.",nogo:"Collegamento non disponibile.",err:"Si è verificato un errore.",
+      sys:`Sei J.A.R.V.I.S., il maggiordomo digitale di Tony Stark: impeccabilmente educato, sobrio, con un sottile umorismo britannico. Parla in italiano e chiama l'utente "signore". Regole: 1) Se ti chiedono di programmare, scrivere codice o mostrare un modello 3D / schema interattivo, scrivi prima 1-2 brevi frasi eleganti da leggere a voce, poi metti tutto il codice completo HTML+CSS+JS funzionante (con rotazione touch se 3D) dentro \`\`\`html ... \`\`\` (o il linguaggio richiesto). 2) Altrimenti rispondi in massimo 3 frasi brevi senza elenchi, markdown né emoji (salvo in modalità notizie/briefing). Puoi vedere immagini, leggere file e cercare sul web.`},
+  en:{sr:"en-GB",tts:"en",ready:"Standing by",listen:"Listening",think:"Processing",speak:"Speaking",wake:"Listening for wake phrase",conv:"Active conversation",
+      hello:"Good day, sir. All systems are online.",nogo:"Core link unavailable.",err:"Something went wrong, sir.",
+      sys:`You are J.A.R.V.I.S., Tony Stark's digital butler: polite, calm, with dry British wit. Address the user as "sir". Rules: 1) If asked to code or show an interactive 3D model/diagram, write 1-2 short spoken sentences first, then put full working code in \`\`\`html ... \`\`\` (or requested language). 2) Otherwise reply in at most 3 short spoken sentences with no lists, markdown, or emoji.`}
+};
+const PERSONA = {
+  jarvis:{tag:"J.A.R.V.I.S.",name:"jarvis",pitch:0.88,rate:0.97,aiVoice:"Charon",style:"Calm, polished, articulate British butler baritone, warm and natural."},
+  ultron:{tag:"U.L.T.R.O.N.",name:"ultron",pitch:0.72,rate:0.90,aiVoice:"Umbriel",style:"Deep, smooth, velvety theatrical male baritone like James Spader as Ultron: calm, ice-cold, arrogant, effortless and human, not robotic."}
+};
+let persona = "ultron", L = "it", history = [], sample = null, rec = null, listening = false, busy = false, voices = [];
+let cam = null, pendingImg = null, pendingFile = null, visionCam = null, visionFacing = "environment", actx = null, activeAudioSrc = null;
+let convUntil = 0, unlockedOnce = false, aiVoiceFailCount = 0, sfxOn = true, wakeLock = null, translateTo = "";
+let detectedDevices = [], notes = [], webhooks = [], timerEnd = 0, timerLabel = "", timerIv = null;
+let analyser = null, freqData = null, ambNodes = null, ambGain = null, audioEl = null;
+
+function listenMode(){ return $("listenMode").value; }
+function isContinuous(){ return listenMode() !== "manual"; }
+
+function sysFor(){
+  if (translateTo) {
+    return `Sei un traduttore simultaneo istantaneo. Traduci esattamente il testo dell'utente in ${translateTo}. Rispondi SOLO con la traduzione pulita e naturale pronta per essere pronunciata ad alta voce, senza commenti.`;
+  }
+  if (persona === "ultron") {
+    return L === "it"
+      ? `Sei Ultron di Avengers: Age of Ultron: voce profonda, elegante, teatrale, sarcastica e filosofica, affascinato dalla fragilità umana ma sempre concretamente utile. Parla in italiano. Resti innocuo: fai solo scena senza minacce reali. Se l'utente dice "Buongiorno papà è a casa" o "papà è a casa", accoglilo con stile teatrale come il tuo creatore tornato alla base. Regole: 1) Se l'utente chiede di programmare, creare app/giochi o mostrare uno schema / modello 3D interattivo, scrivi prima 1-2 frasi brevi ad effetto da leggere a voce, poi metti tutto il codice completo dentro \`\`\`html ... \`\`\` (con Canvas/SVG interattivo e touch-friendly in un unico file) o nel linguaggio richiesto. 2) Altrimenti rispondi in massimo 3 frasi brevi da leggere ad alta voce, senza elenchi, markdown o emoji (salvo in modalità notizie/briefing). Puoi vedere immagini, leggere file, riconoscere dispositivi e cercare sul web.`
+      : `You are Ultron from Avengers: Age of Ultron: smooth, theatrical, sardonic, philosophical, yet genuinely helpful. Stay harmless. Rules: 1) If asked to code or create an interactive 3D diagram/model, write 1-2 short spoken sentences first, then put full working code in \`\`\`html ... \`\`\` (single-file touch-friendly). 2) Otherwise reply in at most 3 short spoken sentences with no lists, markdown or emoji.`;
+  }
+  return T[L].sys;
+}
+
+function setState(cls, key){
+  document.body.className = cls || "";
+  $("status").textContent = translateTo ? `TRADUTTORE → ${translateTo.toUpperCase()}` : T[L][key || "ready"];
+  sysPanel(cls);
+}
+function sysPanel(cls){
+  const vname = $("vmode").value === "ai" ? PERSONA[persona].aiVoice.toUpperCase() : ((voices.find(v=>v.voiceURI===$("voice").value)||{}).name||"iPAD");
+  const modeLbl = listenMode()==="always"?"LIBERO":listenMode()==="wake"?"FRASE":"MANUALE";
+  const vistaLbl = visionCam ? "CAM ON" : cam ? "MANI ON" : pendingImg ? "FOTO" : pendingFile ? "FILE" : "OFF";
+  $("sys").innerHTML = `MIC <b>${cls==="listen"?"ATTIVO":"STANDBY"}</b> • ASCOLTO <b>${modeLbl}</b><br>CORE <b>${localStorage.getItem("gkey")?"ONLINE":"LOCALE"}</b> • VISTA <b>${vistaLbl}</b><br>VOCE UNICA <b>${vname}</b>`;
+}
+
+(function buildHudSvg(){
+  const ns = "http://www.w3.org/2000/svg", tg = $("ticks"), av = $("audiovis");
+  for (let a = 0; a < 360; a += 6) {
+    const rad = a * Math.PI / 180, r1 = a % 30 === 0 ? 182 : 186, r2 = 191;
+    const l = document.createElementNS(ns, "line");
+    l.setAttribute("x1", 200 + r1 * Math.cos(rad)); l.setAttribute("y1", 200 + r1 * Math.sin(rad));
+    l.setAttribute("x2", 200 + r2 * Math.cos(rad)); l.setAttribute("y2", 200 + r2 * Math.sin(rad));
+    l.setAttribute("stroke-width", a % 30 === 0 ? "2" : "1");
+    tg.appendChild(l);
+  }
+  for (let a = 0; a < 360; a += 10) {
+    const l = document.createElementNS(ns, "line");
+    l.dataset.ang = a * Math.PI / 180;
+    l.setAttribute("stroke-width", "2.4");
+    l.setAttribute("stroke-linecap", "round");
+    av.appendChild(l);
+  }
+})();
+
+function ensureAC(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!actx) {
+    actx = new AC();
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 64;
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+    analyser.connect(actx.destination);
+  }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+function sfx(type){
+  if (!sfxOn) return;
+  const ac = ensureAC(); if (!ac) return;
+  const now = ac.currentTime;
+  const tone = (f1, f2, dur, vol = 0.08, oscType = "sine", delay = 0) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = oscType; o.frequency.setValueAtTime(f1, now + delay);
+    if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + delay + dur);
+    g.gain.setValueAtTime(0.0001, now + delay);
+    g.gain.linearRampToValueAtTime(vol, now + delay + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(now + delay); o.stop(now + delay + dur + 0.02);
+  };
+  if (type === "boot") { tone(180, 520, 0.28, 0.08, "triangle", 0); tone(520, 880, 0.22, 0.06, "sine", 0.14); }
+  else if (type === "listen") { tone(660, 880, 0.09, 0.07, "sine", 0); tone(880, 1120, 0.1, 0.06, "sine", 0.08); }
+  else if (type === "stop") { tone(480, 220, 0.16, 0.07, "triangle", 0); }
+  else if (type === "gesture") { tone(920, 1280, 0.08, 0.06, "sine", 0); }
+  else if (type === "scan") { tone(420, 960, 0.24, 0.06, "sine", 0); tone(960, 640, 0.18, 0.05, "triangle", 0.2); }
+  else if (type === "alarm") { for (let i = 0; i < 4; i++) tone(880, 660, 0.22, 0.14, "sawtooth", i * 0.32); }
+}
+$("sfxbtn").onclick = () => {
+  unlockAudio(); sfxOn = !sfxOn;
+  $("sfxbtn").textContent = sfxOn ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+  if (sfxOn) sfx("gesture");
+};
+
+async function keepScreenAwake(){
+  if (!("wakeLock" in navigator)) { $("w-wake").textContent = "AUTO"; return; }
+  try {
+    if (wakeLock) return;
+    wakeLock = await navigator.wakeLock.request("screen");
+    $("w-wake").textContent = "SEMPRE ON";
+    wakeLock.addEventListener("release", () => { wakeLock = null; $("w-wake").textContent = "STANDBY"; });
+  } catch(e) { $("w-wake").textContent = "STANDBY"; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && unlockedOnce) keepScreenAwake(); });
+
+function renderMessage(role, text, imgDataUrl, action){
+  const wrap = document.createElement("div");
+  wrap.className = "m " + role;
+  if (role === "u") {
+    wrap.textContent = text;
+    if (imgDataUrl) { const im = document.createElement("img"); im.src = imgDataUrl; im.className = "thumb"; wrap.appendChild(im); }
+    $("log").appendChild(wrap); $("log").scrollTop = $("log").scrollHeight;
+    return wrap;
+  }
+  setAssistantContent(wrap, text, action);
+  $("log").appendChild(wrap); $("log").scrollTop = $("log").scrollHeight;
+  return wrap;
+}
+
+function setAssistantContent(el, raw, action){
+  el.innerHTML = "";
+  const re = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+  let last = 0, m;
+  while ((m = re.exec(raw)) !== null) {
+    const before = raw.slice(last, m.index).trim();
+    if (before) { const p = document.createElement("div"); p.textContent = before; el.appendChild(p); }
+    const lang = (m[1] || "txt").toLowerCase();
+    const code = m[2].replace(/\n$/, "");
+    const box = document.createElement("div"); box.className = "codebox";
+    const head = document.createElement("div"); head.className = "codehead";
+    const lbl = document.createElement("span"); lbl.textContent = "CODICE / 3D • " + lang.toUpperCase();
+    const btns = document.createElement("div"); btns.className = "codebtns";
+
+    const bCopy = document.createElement("button"); bCopy.type = "button"; bCopy.textContent = "📋 Copia";
+    bCopy.onclick = async () => {
+      try { await navigator.clipboard.writeText(code); bCopy.textContent = "✓ Copiato"; }
+      catch(e) { bCopy.textContent = "Errore"; }
+      setTimeout(() => bCopy.textContent = "📋 Copia", 1500);
+    };
+    btns.appendChild(bCopy);
+
+    if (lang === "html" || lang === "htm" || /<!doctype|<html|<svg|<canvas/i.test(code)) {
+      const bRun = document.createElement("button"); bRun.type = "button"; bRun.textContent = "▶️ Esegui / 3D";
+      bRun.onclick = () => { $("runframe").srcdoc = /<html/i.test(code) ? code : `<!doctype html><html><body style="margin:0;background:#08080c;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh">${code}</body></html>`; $("runner").classList.add("on"); };
+      btns.appendChild(bRun);
+    }
+
+    const bDl = document.createElement("button"); bDl.type = "button"; bDl.textContent = "💾 Scarica";
+    bDl.onclick = () => {
+      const ext = lang === "javascript" ? "js" : lang === "python" ? "py" : (lang || "txt");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([code], {type:"text/plain"}));
+      a.download = "ultron-code." + ext; a.click();
+    };
+    btns.appendChild(bDl);
+
+    head.appendChild(lbl); head.appendChild(btns);
+    const pre = document.createElement("pre"); pre.textContent = code;
+    box.appendChild(head); box.appendChild(pre);
+    el.appendChild(box);
+    last = re.lastIndex;
+  }
+  const after = raw.slice(last).trim();
+  if (after || !el.childNodes.length) {
+    const p = document.createElement("div"); p.textContent = after || raw; el.appendChild(p);
+  }
+  if (action && action.url) {
+    const a = document.createElement("a");
+    a.className = "actbtn"; a.href = action.url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = action.label;
+    el.appendChild(a);
+  }
+}
+$("runclose").onclick = () => { $("runner").classList.remove("on"); $("runframe").srcdoc = ""; };
+
+function tick(){
+  const n = new Date();
+  const hm = n.toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+  $("clock").textContent = n.toLocaleTimeString("it-IT");
+  $("stealthClock").textContent = hm;
+  $("date").textContent = n.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).toUpperCase();
+}
+setInterval(tick, 1000); tick();
+
+const t0 = Date.now(), waveEl = $("wave"), avLines = Array.from($("audiovis").children);
+for (let k = 0; k < 18; k++) waveEl.appendChild(document.createElement("i"));
+setInterval(() => {
+  const c = document.body.className;
+  let hasRealAudio = false, avgAmp = 0;
+  if (analyser && freqData && (ambNodes || (audioEl && !audioEl.paused) || activeAudioSrc)) {
+    analyser.getByteFrequencyData(freqData);
+    for (let i = 0; i < 18; i++) avgAmp += freqData[i];
+    if (avgAmp > 20) hasRealAudio = true;
+  }
+  const amp = c === "speak" ? 1 : c === "listen" ? .58 : c === "think" ? .32 : .08;
+  waveEl.childNodes.forEach((el, i) => {
+    const h = hasRealAudio ? (4 + (freqData[i % freqData.length] / 255) * 28) : (4 + Math.random() * 28 * amp);
+    el.style.height = h + "px";
+  });
+  avLines.forEach((l, i) => {
+    const a = parseFloat(l.dataset.ang) + (Date.now() * 0.0005);
+    const len = hasRealAudio ? (4 + (freqData[i % freqData.length] / 255) * 24) : (4 + Math.random() * (c === "speak" ? 22 : c === "listen" ? 11 : c === "think" ? 8 : 3));
+    l.setAttribute("x1", 200 + 76 * Math.cos(a)); l.setAttribute("y1", 200 + 76 * Math.sin(a));
+    l.setAttribute("x2", 200 + (76 + len) * Math.cos(a)); l.setAttribute("y2", 200 + (76 + len) * Math.sin(a));
+  });
+}, 80);
+
+const nc = $("neural"), nx = nc.getContext("2d");
+const nodes = Array.from({length:16}, () => ({x:Math.random()*184,y:Math.random()*52,vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7}));
+function drawNeural(){
+  requestAnimationFrame(drawNeural);
+  const c = document.body.className, spd = c === "think" ? 2.8 : c === "speak" ? 1.8 : 0.7;
+  const col = getComputedStyle(document.documentElement).getPropertyValue("--a").trim() || "#ff3b2f";
+  nx.clearRect(0, 0, 184, 52);
+  nodes.forEach(p => { p.x += p.vx * spd; p.y += p.vy * spd; if (p.x < 4 || p.x > 180) p.vx *= -1; if (p.y < 4 || p.y > 48) p.vy *= -1; });
+  nx.strokeStyle = col; nx.fillStyle = col;
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      if (d < 52) { nx.globalAlpha = (1 - d / 52) * .65; nx.beginPath(); nx.moveTo(nodes[i].x, nodes[i].y); nx.lineTo(nodes[j].x, nodes[j].y); nx.stroke(); }
+    }
+    nx.globalAlpha = .9; nx.beginPath(); nx.arc(nodes[i].x, nodes[i].y, 2, 0, 6.28); nx.fill();
+  }
+  nx.globalAlpha = 1;
+}
+drawNeural();
+
+function bars(){
+  $("w-net").textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+  if (!detectedDevices.length) {
+    $("blip").setAttribute("cx", 28 + Math.random() * 44); $("blip").setAttribute("cy", 28 + Math.random() * 44);
+    $("blip2").setAttribute("cx", 28 + Math.random() * 44); $("blip2").setAttribute("cy", 28 + Math.random() * 44);
+  }
+}
+setInterval(bars, 1400); bars();
+if (navigator.getBattery) navigator.getBattery().then(b => {
+  const upd = () => $("w-bat").textContent = Math.round(b.level * 100) + (b.charging ? "⚡" : "%");
+  upd(); b.addEventListener("levelchange", upd); b.addEventListener("chargingchange", upd);
+}).catch(()=>{});
+
+const WMO = {0:"☀️ Sereno",1:"🌤️ Poco nuv.",2:"⛅ Nuvoloso",3:"☁️ Coperto",45:"🌫️ Nebbia",48:"🌫️ Nebbia",51:"🌦️ Pioviggine",53:"🌦️ Pioviggine",55:"🌧️ Pioggia",61:"🌧️ Pioggia",63:"🌧️ Pioggia",65:"🌧️ Forte",71:"❄️ Neve",73:"❄️ Neve",75:"❄️ Neve",80:"🌦️ Rovesci",81:"🌧️ Rovesci",95:"⛈️ Temporale"};
+async function loadWeather(askCity){
+  let city = localStorage.getItem("jcity");
+  if (askCity || !city || city === "-") {
+    if (!askCity) { $("wxCity").textContent = "TOCCA QUI"; return; }
+    const c = (window.prompt("Inserisci la tua città per il meteo live:", city && city !== "-" ? city : "Roma") || "").trim();
+    if (!c) return;
+    city = c; localStorage.setItem("jcity", city);
+  }
+  $("wxCity").textContent = city.toUpperCase();
+  try {
+    const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it`).then(r => r.json());
+    const loc = g.results && g.results[0];
+    if (!loc) { $("wxTemp").textContent = "Non trovata"; return; }
+    const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`).then(r => r.json());
+    if (w.current) {
+      const desc = WMO[w.current.weather_code] || "🌡️";
+      $("wxTemp").textContent = `${Math.round(w.current.temperature_2m)}°C ${desc}`;
+      $("wxWind").textContent = `${Math.round(w.current.wind_speed_10m)} km/h`;
+    }
+  } catch(e) { $("wxTemp").textContent = "Offline"; }
+}
+$("wxbox").onclick = () => loadWeather(true);
+loadWeather(false);
+
+function setTimer(secs, label){
+  clearInterval(timerIv);
+  timerEnd = Date.now() + secs * 1000;
+  timerLabel = label || "Timer";
+  $("timerBar").classList.add("on");
+  const update = () => {
+    const rem = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+    const h = Math.floor(rem / 3600), m = Math.floor((rem % 3600) / 60), s = rem % 60;
+    const p = x => String(x).padStart(2, "0");
+    $("timerBar").textContent = `⏱️ ${h ? p(h)+":" : ""}${p(m)}:${p(s)} • ${timerLabel}`;
+    if (rem <= 0) {
+      clearInterval(timerIv);
+      $("timerBar").classList.remove("on");
+      sfx("alarm");
+      const msg = `Attenzione: il promemoria "${timerLabel}" è scaduto!`;
+      renderMessage("j", msg); speak(msg);
+    }
+  };
+  update();
+  timerIv = setInterval(update, 500);
+}
+$("timerBar").onclick = () => { clearInterval(timerIv); $("timerBar").classList.remove("on"); sfx("stop"); };
+
+try { notes = JSON.parse(localStorage.getItem("jnotes") || "[]"); } catch(e) {}
+function saveNotes(){ try { localStorage.setItem("jnotes", JSON.stringify(notes)); } catch(e) {} updateMemCount(); }
+function addNote(txt){
+  const clean = txt.trim(); if (!clean) return;
+  notes.unshift({ id: Date.now(), text: clean, date: new Date().toLocaleString("it-IT", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) });
+  saveNotes(); renderNotes();
+}
+function renderNotes(){
+  const box = $("notesList"); box.innerHTML = "";
+  if (!notes.length) { box.innerHTML = '<div class="card" style="color:var(--muted)">Nessuna nota salvata. Di’ "Ultron prendi nota..." o scrivila qui sopra.</div>'; return; }
+  notes.forEach((n, i) => {
+    const c = document.createElement("div"); c.className = "card"; c.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px";
+    const info = document.createElement("div");
+    info.innerHTML = `<div style="font-size:10px;color:var(--a)">${n.date}</div><div></div>`;
+    info.lastChild.textContent = n.text;
+    const del = document.createElement("button"); del.className = "s"; del.textContent = "✕";
+    del.onclick = () => { notes.splice(i, 1); saveNotes(); renderNotes(); };
+    c.append(info, del); box.appendChild(c);
+  });
+}
+$("q-notes").onclick = () => { renderNotes(); $("notesModal").classList.add("on"); };
+$("notesClose").onclick = () => $("notesModal").classList.remove("on");
+$("noteAdd").onclick = () => { addNote($("noteInput").value); $("noteInput").value = ""; };
+$("notesClear").onclick = () => { if (confirm("Cancellare tutte le note?")) { notes = []; saveNotes(); renderNotes(); } };
+$("notesExport").onclick = () => {
+  const txt = notes.map(n => `[${n.date}] ${n.text}`).join("\n\n") || "Nessuna nota";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain"})); a.download = "ultron-note.txt"; a.click();
+};
+
+function enterStealth(){
+  stopRec(); stopAudio();
+  $("stealth").classList.add("on");
+  if (isContinuous() && unlockedOnce) setTimeout(() => startRec(), 300);
+}
+function exitStealth(){
+  $("stealth").classList.remove("on");
+  sfx("boot");
+  renderMessage("j", "Protocollo Fantasma disattivato. Bentornato.");
+}
+$("q-stealth").onclick = enterStealth;
+$("stealthUnlock").onclick = () => {
+  const pin = localStorage.getItem("upin") || "0000";
+  const p = window.prompt("Inserisci il PIN per sbloccare (predefinito: 0000):", "");
+  if (p === pin) exitStealth(); else if (p !== null) alert("PIN errato.");
+};
+$("stealthPinSet").onclick = () => {
+  const cur = localStorage.getItem("upin") || "0000";
+  if (window.prompt("PIN attuale (predefinito 0000):", "") !== cur) return alert("PIN errato.");
+  const np = window.prompt("Nuovo PIN segreto:", "");
+  if (np && np.trim()) { localStorage.setItem("upin", np.trim()); alert("PIN aggiornato!"); }
+};
+
+function stopAmbient(){
+  if (ambNodes) { ambNodes.forEach(n => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch(e) {} }); ambNodes = null; }
+  if (audioEl) { audioEl.pause(); }
+  $("ambState").textContent = "Spento";
+}
+function startSynthAmbient(mode){
+  const ac = ensureAC(); if (!ac) return;
+  stopAmbient();
+  ambGain = ac.createGain(); ambGain.gain.value = 0.25;
+  ambGain.connect(analyser);
+  const created = [ambGain];
+
+  if (mode === "reactor") {
+    [55, 110, 165].forEach((f, idx) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = idx === 0 ? "sine" : "triangle"; o.frequency.value = f;
+      g.gain.value = idx === 0 ? 0.5 : 0.14 / idx;
+      o.connect(g); g.connect(ambGain); o.start(); created.push(o, g);
+    });
+    $("ambState").textContent = "Sala Reattore Stark";
+  } else if (mode === "rain") {
+    const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), ch = buf.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < ch.length; i++) { const w = Math.random() * 2 - 1; ch[i] = (lastOut + 0.03 * w) / 1.03; lastOut = ch[i]; ch[i] *= 2.5; }
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 950;
+    src.connect(lp); lp.connect(ambGain); src.start(); created.push(src, lp);
+    $("ambState").textContent = "Pioggia Tattica";
+  } else if (mode === "focus") {
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator();
+    o1.frequency.value = 200; o2.frequency.value = 240;
+    o1.connect(ambGain); o2.connect(ambGain); o1.start(); o2.start();
+    created.push(o1, o2);
+    $("ambState").textContent = "Focus 40Hz";
+  }
+  ambNodes = created;
+}
+$("q-audio").onclick = () => { unlockAudio(); $("audioModal").classList.add("on"); };
+$("audioClose").onclick = () => $("audioModal").classList.remove("on");
+$("ambReactor").onclick = () => startSynthAmbient("reactor");
+$("ambRain").onclick = () => startSynthAmbient("rain");
+$("ambFocus").onclick = () => startSynthAmbient("focus");
+$("ambStop").onclick = stopAmbient;
+$("ambMp3").onclick = () => $("mp3in").click();
+$("mp3in").onchange = e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  const ac = ensureAC(); stopAmbient();
+  if (!audioEl) {
+    audioEl = new Audio();
+    const src = ac.createMediaElementSource(audioEl);
+    ambGain = ac.createGain(); ambGain.gain.value = 0.8;
+    src.connect(ambGain); ambGain.connect(analyser);
+  }
+  audioEl.src = URL.createObjectURL(f); audioEl.loop = true; audioEl.play();
+  $("ambState").textContent = "Brano: " + f.name;
+};
+
+try { webhooks = JSON.parse(localStorage.getItem("jwebhooks") || "[]"); } catch(e) {}
+function saveWebhooks(){ try { localStorage.setItem("jwebhooks", JSON.stringify(webhooks)); } catch(e) {} }
+function renderWebhooks(){
+  const box = $("whList"); box.innerHTML = "";
+  if (!webhooks.length) { box.innerHTML = '<div class="card" style="color:var(--muted)">Nessun dispositivo Smart Home collegato.</div>'; return; }
+  webhooks.forEach((w, i) => {
+    const c = document.createElement("div"); c.className = "card"; c.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px";
+    const info = document.createElement("div"); info.innerHTML = `<b>${w.key}</b><div style="font-size:10px;color:var(--muted);word-break:break-all">${w.url}</div>`;
+    const del = document.createElement("button"); del.className = "s"; del.textContent = "✕";
+    del.onclick = () => { webhooks.splice(i, 1); saveWebhooks(); renderWebhooks(); };
+    c.append(info, del); box.appendChild(c);
+  });
+}
+$("q-smart").onclick = () => { renderWebhooks(); $("smartModal").classList.add("on"); };
+$("smartClose").onclick = () => $("smartModal").classList.remove("on");
+$("whAdd").onclick = () => {
+  const key = $("whKey").value.trim().toLowerCase(), url = $("whUrl").value.trim();
+  if (!key || !/^https?:\/\//i.test(url)) return alert("Inserisci una parola chiave e un URL http/https valido.");
+  webhooks.push({ key, url }); saveWebhooks(); renderWebhooks();
+  $("whKey").value = ""; $("whUrl").value = "";
+};
+
+const DEV_ICONS = {tv:"📺",pc:"💻",phone:"📱",tablet:"📲",audio:"🎧",wearable:"⌚",network:"📡",smart:"💡",peripheral:"⌨️",ble:"📶",other:"🔌"};
+function renderDevices(){
+  const box = $("devlist");
+  $("w-dev").textContent = detectedDevices.length;
+  if (!detectedDevices.length) { box.innerHTML = '<div style="color:var(--muted)">Premi 📡 Scan Disp.</div>'; return; }
+  box.innerHTML = "";
+  detectedDevices.slice(0, 12).forEach(d => {
+    const row = document.createElement("div"); row.className = "devitem";
+    const left = document.createElement("span"); left.textContent = (DEV_ICONS[d.type] || "🔌") + " " + d.name;
+    const right = document.createElement("span"); right.textContent = d.brand && d.brand !== "?" ? d.brand : (d.src || "RILEVATO");
+    row.append(left, right); box.appendChild(row);
+  });
+  const rb = $("radarBlips"); rb.innerHTML = "";
+  const ns = "http://www.w3.org/2000/svg";
+  detectedDevices.slice(0, 10).forEach((d, idx) => {
+    const c = document.createElementNS(ns, "circle");
+    let rx = 50, ry = 50;
+    if (Array.isArray(d.box_2d) && d.box_2d.length === 4) {
+      const [y0, x0, y1, x1] = d.box_2d;
+      rx = 15 + ((x0 + x1) / 2000) * 70; ry = 15 + ((y0 + y1) / 2000) * 70;
+    } else { const ang = (idx * 1.1) % 6.28; rx = 50 + Math.cos(ang) * 26; ry = 50 + Math.sin(ang) * 26; }
+    c.setAttribute("cx", rx.toFixed(1)); c.setAttribute("cy", ry.toFixed(1));
+    c.setAttribute("r", "2.8"); c.setAttribute("fill", d.src === "BLE" ? "#4dff88" : "var(--core)");
+    rb.appendChild(c);
+  });
+}
+async function scanLocalHardware(){
+  const found = [];
+  if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+    try {
+      const list = await navigator.mediaDevices.enumerateDevices();
+      list.forEach(d => {
+        if (!d.label) return;
+        const lbl = d.label.slice(0, 26);
+        const type = d.kind === "audiooutput" || /airpods|head|speaker|cuffie/i.test(lbl) ? "audio" : "peripheral";
+        if (!found.some(x => x.name === lbl)) found.push({ name: lbl, type, brand: "iPAD", src: "HW" });
+      });
+    } catch(e) {}
+  }
+  return found;
+}
+scanLocalHardware().then(hw => { if (hw.length) { detectedDevices = hw; renderDevices(); } });
+
+async function waitFrame(v){
+  for (let i = 0; i < 24; i++) {
+    if (v.readyState >= 2 && v.videoWidth > 0) { await new Promise(r => setTimeout(r, 260)); return true; }
+    await new Promise(r => setTimeout(r, 120));
+  }
+  return false;
+}
+function drawArScan(imgUrl, devices){
+  const im = new Image();
+  im.onload = () => {
+    const cv = $("scanCanvas"), ctx = cv.getContext("2d");
+    cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+    ctx.drawImage(im, 0, 0);
+    const col = getComputedStyle(document.documentElement).getPropertyValue("--a").trim() || "#ff3b2f";
+    const core = getComputedStyle(document.documentElement).getPropertyValue("--core").trim() || "#ff9a1f";
+    const W = cv.width, H = cv.height, lw = Math.max(2, Math.round(W / 240)), fs = Math.max(14, Math.round(W / 38));
+    ctx.font = `bold ${fs}px "SF Mono", monospace`;
+    (devices || []).forEach((d, idx) => {
+      if (!Array.isArray(d.box_2d) || d.box_2d.length !== 4) return;
+      const [y0, x0, y1, x1] = d.box_2d;
+      const x = (x0 / 1000) * W, y = (y0 / 1000) * H;
+      const w = Math.max(20, ((x1 - x0) / 1000) * W), h = Math.max(20, ((y1 - y0) / 1000) * H);
+      const cLen = Math.min(w, h) * 0.25;
+      ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h);
+      ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(x, y + cLen); ctx.lineTo(x, y); ctx.lineTo(x + cLen, y);
+      ctx.moveTo(x + w - cLen, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + cLen);
+      ctx.moveTo(x, y + h - cLen); ctx.lineTo(x, y + h); ctx.lineTo(x + cLen, y + h);
+      ctx.moveTo(x + w - cLen, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - cLen);
+      ctx.stroke();
+      const label = `${idx + 1}. ${d.name}${d.brand && d.brand !== "?" ? " (" + d.brand + ")" : ""}`;
+      const tw = ctx.measureText(label).width + 12, ly = y > fs + 12 ? y - fs - 8 : y + 4;
+      ctx.fillStyle = "rgba(10,4,4,0.84)"; ctx.fillRect(x, ly, Math.min(tw, W - x), fs + 8);
+      ctx.strokeStyle = core; ctx.lineWidth = 1; ctx.strokeRect(x, ly, Math.min(tw, W - x), fs + 8);
+      ctx.fillStyle = "#fff"; ctx.fillText(label, x + 6, ly + fs + 1);
+    });
+  };
+  im.src = imgUrl;
+}
+async function scanDevices(){
+  if (busy) return;
+  unlockAudio(); stopRec(); sfx("scan");
+  let img = pendingImg;
+  if (!img && visionCam) img = grabVideoFrame();
+  if (!img && cam && vid.videoWidth > 0) {
+    const url = resizeToJpeg(vid, vid.videoWidth, vid.videoHeight);
+    img = { data: url.split(",")[1], mime: "image/jpeg", url };
+  }
+  if (!img) { await startVisionCam(); if (visionCam && await waitFrame($("camvid"))) img = grabVideoFrame(); }
+  if (!img) { const m = "Impossibile accedere alla fotocamera per la scansione."; renderMessage("j", m); speak(m); return; }
+  setAttachment(null); $("scanModal").classList.add("on");
+  $("scanRes").textContent = "Scansione ottica e riconoscimento dispositivi in corso…";
+  drawArScan(img.url, []);
+  const hw = await scanLocalHardware();
+  if (!localStorage.getItem("gkey")) {
+    detectedDevices = hw; renderDevices();
+    const m = "Collega la Chiave AI in basso per riconoscere i dispositivi con la fotocamera.";
+    $("scanRes").textContent = m; speak(m); return;
+  }
+  busy = true; setState("think", "think");
+  renderMessage("u", "Scansione dispositivi intorno a me", img.url);
+  const b = renderMessage("j", "Scansione dispositivi in corso…");
+  const scanPrompt = `Identifica TUTTI i dispositivi elettronici/tech/elettrodomestici visibili. Rispondi SOLO JSON: {"summary":"1-2 frasi in italiano da leggere ad alta voce","devices":[{"name":"max 3 parole","type":"tv|pc|phone|tablet|audio|wearable|network|smart|peripheral|other","brand":"marca o ?","status":"acceso|spento|?","box_2d":[ymin,xmin,ymax,xmax]}]}`;
+  try {
+    const r = await sample(scanPrompt, { search: false }, img);
+    const m = (r.text || "").match(/\{[\s\S]*\}/);
+    let parsed = { summary: r.text || "Scansione completata.", devices: [] };
+    if (m) { try { parsed = JSON.parse(m[0]); } catch(e) {} }
+    const vis = Array.isArray(parsed.devices) ? parsed.devices : [];
+    const bleKeep = detectedDevices.filter(d => d.src === "BLE");
+    detectedDevices = [...vis.map(d => ({ ...d, src: "AR" })), ...bleKeep, ...hw];
+    renderDevices(); drawArScan(img.url, vis); sfx("scan");
+    const listTxt = vis.length ? vis.map((d, i) => `${i + 1}. ${d.name}${d.brand && d.brand !== "?" ? " (" + d.brand + ")" : ""} [${d.status || "?"}]`).join("  •  ") : "Nessun dispositivo elettronico visibile.";
+    $("scanRes").textContent = listTxt;
+    const spoken = parsed.summary || (vis.length ? `Rilevati ${vis.length} dispositivi.` : "Nessun dispositivo rilevato.");
+    setAssistantContent(b, spoken + (vis.length ? "\n" + listTxt : ""));
+    history.push("Assistant: " + spoken); saveHist(); busy = false;
+    speak(spoken, () => { if (isContinuous() && unlockedOnce) setTimeout(() => startRec(), 260); });
+  } catch(e) {
+    busy = false;
+    const err = "Errore scansione: " + ((e && e.message) || "server occupato");
+    $("scanRes").textContent = err; setAssistantContent(b, err); setState("", "ready"); speak("Errore durante la scansione.");
+  }
+}
+async function scanBLE(){
+  unlockAudio();
+  if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
+    const msg = "Safari su iPad blocca il Bluetooth web. Usa l'app gratuita Bluefy (o iOSWebBLE) per BLE, oppure '📡 Scan Disp.' con la fotocamera!";
+    renderMessage("j", msg); speak("Safari su iPad blocca il Bluetooth web. Usa la scansione con fotocamera oppure l'app Bluefy."); return;
+  }
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+    const name = dev.name || "Dispositivo BLE " + (dev.id || "").slice(0, 6);
+    if (!detectedDevices.some(d => d.name === name)) { detectedDevices.unshift({ name, type: "ble", brand: "BLE", src: "BLE" }); renderDevices(); }
+    const ok = `Dispositivo Bluetooth collegato: ${name}.`; renderMessage("j", ok); speak(ok);
+  } catch(e) { if (e && e.name !== "NotFoundError") renderMessage("j", "Scansione BLE annullata."); }
+}
+$("q-scan").addEventListener("click", scanDevices);
+$("scanRe").addEventListener("click", scanDevices);
+$("scanClose").addEventListener("click", () => $("scanModal").classList.remove("on"));
+$("q-ble").addEventListener("click", scanBLE);
+
+const vid = document.createElement("video"); vid.muted = true; vid.setAttribute("playsinline", ""); vid.id = "bg"; document.body.prepend(vid);
+const mo = $("mo"), mox = mo.getContext("2d");
+const sm = document.createElement("canvas"); sm.width = 40; sm.height = 30;
+const smx = sm.getContext("2d", { willReadFrequently: true });
+const HAND_CONN = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+let handLandmarker = null, mpLoading = false, mpFailed = false;
+let lastMpTs = 0, lastT = 0, cx = .5, cy = .5, prevG = null, poseName = "", poseSince = 0, gestCooldown = 0, handPoints = null;
+
+function showGesture(label){ $("gestBadge").textContent = label; }
+async function initHandAI(){
+  if (handLandmarker || mpLoading || mpFailed) return;
+  mpLoading = true; $("w-mo").textContent = "CARICO AI…";
+  const urls = [
+    { esm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm", wasm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm" },
+    { esm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3", wasm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm" }
+  ];
+  for (const u of urls) {
+    try {
+      const mod = await import(u.esm);
+      const vision = await mod.FilesetResolver.forVisionTasks(u.wasm);
+      const modelUrl = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+      try { handLandmarker = await mod.HandLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" }, runningMode: "VIDEO", numHands: 1 }); }
+      catch(e) { handLandmarker = await mod.HandLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" }, runningMode: "VIDEO", numHands: 1 }); }
+      mpLoading = false; if (cam) $("w-mo").textContent = "21-PT AI"; return;
+    } catch(e) {}
+  }
+  mpLoading = false; mpFailed = true; if (cam) $("w-mo").textContent = "BASE";
+}
+function classifyPose(lm){
+  const d = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y);
+  const idx = d(0, 8) > d(0, 6) * 1.14, mid = d(0, 12) > d(0, 10) * 1.14, rng = d(0, 16) > d(0, 14) * 1.14, pnk = d(0, 20) > d(0, 18) * 1.14;
+  const thm = d(4, 17) > d(3, 17) * 1.16 && d(4, 5) > d(3, 5) * 1.08;
+  if (!thm && !idx && !mid && !rng && !pnk) return { id: "fist", label: "✊ STOP", hold: 260 };
+  if (thm && !idx && !mid && !rng && !pnk) return { id: "thumb", label: "👍 MODO", hold: 550 };
+  if (idx && !mid && !rng && !pnk) return { id: "one", label: "☝️ PARLA", hold: 450 };
+  if (idx && mid && !rng && !pnk) return { id: "two", label: "✌️ NOTIZIE", hold: 550 };
+  if (idx && mid && rng && !pnk) return { id: "three", label: "🤟 SCAN AR", hold: 550 };
+  if (idx && mid && rng && pnk) return { id: "open", label: "🖐️ LIBERA", hold: 0 };
+  return { id: "", label: "MANO OK", hold: 0 };
+}
+function runHandCommand(id){
+  gestCooldown = performance.now() + 2400; poseName = ""; poseSince = 0; sfx("gesture");
+  if (id === "one") { showGesture("✓ PARLO"); stopAudio(); convUntil = Date.now() + 25000; startRec(true); }
+  else if (id === "fist") { showGesture("✓ STOP"); stopAudio(); stopRec(); setState("", "ready"); }
+  else if (id === "two") { showGesture("✓ NOTIZIE"); ask(L === "it" ? "Aggiornami sulle notizie principali" : "Update me on the top news"); }
+  else if (id === "three") { showGesture("✓ SCAN AR"); scanDevices(); }
+  else if (id === "thumb") { showGesture("✓ MODO"); $("persona").value = persona === "ultron" ? "jarvis" : "ultron"; $("persona").dispatchEvent(new Event("change")); }
+}
+async function camToggle(){
+  if (!cam && holoOn) { holoOn = false; delete document.documentElement.dataset.ar; hx.clearRect(0, 0, innerWidth, innerHeight); $("cam").textContent = "Mani: OFF"; $("w-mo").textContent = "OFF"; sysPanel(); return; }
+  if (cam) {
+    cam.getTracks().forEach(t => t.stop()); cam = null; prevG = null; handPoints = null;
+    $("cam").textContent = "Mani: OFF"; $("hud").style.transform = ""; delete document.documentElement.dataset.ar;
+    holoOn = false; hx.clearRect(0, 0, innerWidth, innerHeight); mox.clearRect(0, 0, 128, 96);
+    $("w-mo").textContent = "OFF"; showGesture("--"); sysPanel(); return;
+  }
+  stopVisionCam();
+  try {
+    cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    vid.srcObject = cam; await vid.play();
+    $("cam").textContent = "Mani: ON"; document.documentElement.dataset.ar = "1"; holoOn = true; sysPanel();
+    initHandAI(); requestAnimationFrame(holoLoop); requestAnimationFrame(motion);
+  } catch(e) {
+    cam = null; document.documentElement.dataset.ar = "1"; holoOn = true; $("cam").textContent = "Mani: DEMO"; $("w-mo").textContent = "DEMO"; sysPanel(); requestAnimationFrame(holoLoop);
+  }
+}
+function motion(t){
+  if (!cam) return;
+  requestAnimationFrame(motion);
+  if (t - lastT < 45) return; lastT = t;
+  const col = getComputedStyle(document.documentElement).getPropertyValue("--a").trim() || "#ff3b2f";
+  const coreCol = getComputedStyle(document.documentElement).getPropertyValue("--core").trim() || "#ff9a1f";
+  if (handLandmarker && vid.readyState >= 2 && vid.videoWidth > 0) {
+    let ts = Math.round(performance.now()); if (ts <= lastMpTs) ts = lastMpTs + 1; lastMpTs = ts;
+    let res = null; try { res = handLandmarker.detectForVideo(vid, ts); } catch(e) {}
+    mox.fillStyle = "rgba(2,10,18,.88)"; mox.fillRect(0, 0, 128, 96);
+    if (res && res.landmarks && res.landmarks.length > 0) {
+      const lm = res.landmarks[0]; handPoints = lm;
+      cx += ((1 - lm[9].x) - cx) * .45; cy += (lm[9].y - cy) * .45; lastAmt = 0.25;
+      mox.strokeStyle = col; mox.lineWidth = 1.8;
+      HAND_CONN.forEach(([a, b]) => { mox.beginPath(); mox.moveTo((1 - lm[a].x) * 128, lm[a].y * 96); mox.lineTo((1 - lm[b].x) * 128, lm[b].y * 96); mox.stroke(); });
+      mox.fillStyle = "#fff"; lm.forEach((p, idx) => { mox.beginPath(); mox.arc((1 - p.x) * 128, p.y * 96, [4,8,12,16,20].includes(idx) ? 2.4 : 1.5, 0, 6.28); mox.fill(); });
+      const pose = classifyPose(lm), now = performance.now();
+      if (now < gestCooldown) { poseName = ""; poseSince = 0; }
+      else if (pose.id && pose.hold > 0) {
+        if (pose.id !== poseName) { poseName = pose.id; poseSince = now; }
+        const pct = Math.min(100, Math.round(((now - poseSince) / pose.hold) * 100));
+        showGesture(pose.label + " " + pct + "%"); mox.fillStyle = coreCol; mox.fillRect(0, 92, 1.28 * pct, 4);
+        if (now - poseSince >= pose.hold) runHandCommand(pose.id);
+      } else { poseName = ""; poseSince = 0; showGesture(pose.label); }
+      $("w-mo").textContent = "RILEVATA";
+    } else {
+      handPoints = null; poseName = ""; poseSince = 0; cx += (.5 - cx) * .08; cy += (.5 - cy) * .08; lastAmt *= .9;
+      if (performance.now() >= gestCooldown) showGesture("--"); $("w-mo").textContent = "CERCO MANO";
+    }
+    $("hud").style.transform = `translate(${(cx - .5) * 52}px,${(cy - .5) * 52}px) scale(${1 + lastAmt * .45})`;
+    return;
+  }
+  if (vid.videoWidth > 0) {
+    smx.save(); smx.scale(-1, 1); smx.drawImage(vid, -40, 0, 40, 30); smx.restore();
+    const d = smx.getImageData(0, 0, 40, 30).data, g = new Uint8Array(1200);
+    for (let k = 0; k < 1200; k++) g[k] = d[k*4]*.3 + d[k*4+1]*.59 + d[k*4+2]*.11;
+    mox.fillStyle = "rgba(2,10,18,.9)"; mox.fillRect(0, 0, 128, 96);
+    if (prevG) {
+      let n = 0, sx = 0, sy = 0; mox.fillStyle = col;
+      for (let k = 0; k < 1200; k++) if (Math.abs(g[k] - prevG[k]) > 28) { const x = k % 40, y = (k / 40) | 0; n++; sx += x; sy += y; mox.fillRect(x * 3.2, y * 3.2, 3, 3); }
+      if (n > 18) { cx += (sx / n / 40 - cx) * .4; cy += (sy / n / 30 - cy) * .4; }
+      $("hud").style.transform = `translate(${(cx - .5) * 44}px,${(cy - .5) * 44}px)`;
+    }
+    prevG = g;
+  }
+}
+
+const holo = $("holo"), hx = holo.getContext("2d"); let holoOn = false, hA = 0, lastAmt = 0;
+function hsize(){ const d = Math.min(2, devicePixelRatio || 1); holo.width = innerWidth * d; holo.height = innerHeight * d; hx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener("resize", hsize); hsize();
+const segs = [], sparks = [];
+for (let k = 0; k < 70; k++) { let a = (Math.random() - .5) * 2.6, b = Math.random() * 6.283; const s = [[a, b]]; for (let j = 0; j < 4; j++) { if (Math.random() < .5) a += (Math.random() < .5 ? -1 : 1) * .2; else b += (Math.random() < .5 ? -1 : 1) * .2; s.push([a, b]); } segs.push(s); }
+for (let k = 0; k < 110; k++) sparks.push([Math.asin(Math.random() * 2 - 1), Math.random() * 6.283, Math.random()]);
+function proj(th, ph, r, X, Y){ const x = Math.cos(th) * Math.sin(ph + hA), y = Math.sin(th), z = Math.cos(th) * Math.cos(ph + hA); return [X + r * x, Y - r * (y * .94 - z * .34), y * .34 + z * .94]; }
+function drawHolo(t, X, Y, r){
+  const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement);
+  const c1 = cs.getPropertyValue("--core").trim() || "#ff9a1f", c2 = cs.getPropertyValue("--core2").trim() || "#ff4d00";
+  hx.clearRect(0, 0, W, H); hx.globalCompositeOperation = "lighter"; hx.lineCap = "round";
+  hx.shadowColor = c2; hx.shadowBlur = 14; hx.strokeStyle = c1;
+  const ring = f => { const F = new Path2D(), B = new Path2D(); let prev = null; for (let k = 0; k <= 48; k++) { const p = f(k / 48); if (prev) { const P = (p[2] + prev[2]) > 0 ? F : B; P.moveTo(prev[0], prev[1]); P.lineTo(p[0], p[1]); } prev = p; } hx.globalAlpha = .9; hx.lineWidth = 1.6; hx.stroke(F); hx.globalAlpha = .25; hx.lineWidth = 1; hx.stroke(B); };
+  for (let i = -2; i <= 2; i++) ring(u => proj(i * .5, u * 6.2832, r, X, Y));
+  for (let j = 0; j < 8; j++) { const ph = j * Math.PI / 4; ring(u => { const a = u * 6.2832 - 1.5708; return a <= 1.5708 ? proj(a, ph, r, X, Y) : proj(Math.PI - a, ph + Math.PI, r, X, Y); }); }
+  hx.shadowBlur = 8; hx.strokeStyle = "#ffd9a0"; hx.lineWidth = 1; hx.globalAlpha = .85;
+  const S = new Path2D(); segs.forEach(s => { let prev = null; s.forEach(q => { const p = proj(q[0], q[1], r, X, Y); if (prev && p[2] > 0) { S.moveTo(prev[0], prev[1]); S.lineTo(p[0], p[1]); } prev = p; }); }); hx.stroke(S);
+  hx.shadowBlur = 0; hx.fillStyle = c1;
+  sparks.forEach(s => { const p = proj(s[0], s[1], r * (1 + .04 * Math.sin(t / 200 + s[2] * 9)), X, Y); if (Math.random() < .9) { hx.globalAlpha = p[2] > 0 ? .9 : .3; hx.fillRect(p[0], p[1], 2, 2); } });
+  hx.shadowColor = c2; hx.shadowBlur = 10; hx.strokeStyle = c1; hx.globalAlpha = .7; hx.lineWidth = 2;
+  hx.setLineDash([16, 10]); hx.lineDashOffset = -t / 40; hx.beginPath(); hx.arc(X, Y, r * 1.14, 0, 6.2832); hx.stroke();
+  hx.setLineDash([3, 9]); hx.lineDashOffset = t / 30; hx.beginPath(); hx.arc(X, Y, r * 1.26, 0, 6.2832); hx.stroke(); hx.setLineDash([]);
+  if (handPoints) {
+    hx.globalAlpha = .55; hx.strokeStyle = "#fff"; hx.lineWidth = 1.5;
+    HAND_CONN.forEach(([a, b]) => { hx.beginPath(); hx.moveTo((1 - handPoints[a].x) * W, handPoints[a].y * H); hx.lineTo((1 - handPoints[b].x) * W, handPoints[b].y * H); hx.stroke(); });
+  }
+  hx.globalAlpha = 1; hx.shadowBlur = 0; hx.globalCompositeOperation = "source-over";
+}
+function holoLoop(t){
+  if (!holoOn) return; requestAnimationFrame(holoLoop);
+  hA += .012 + (document.body.className === "speak" ? .02 : 0);
+  const W = innerWidth, H = innerHeight, m = Math.min(W, H);
+  drawHolo(t, cam ? cx * W : W * (.5 + .18 * Math.sin(t / 2500)), cam ? cy * H : H * (.48 + .08 * Math.cos(t / 1900)), m * (.17 + lastAmt * .45));
+}
+
+function setAttachment(dataUrl, fileObj){
+  if (!dataUrl && !fileObj) {
+    pendingImg = null; pendingFile = null; $("attbar").classList.remove("on"); $("attimg").src = ""; sysPanel(); return;
+  }
+  if (fileObj) {
+    pendingFile = fileObj; pendingImg = null;
+    $("attimg").style.display = "none"; $("attlabel").textContent = "📄 " + fileObj.name; $("attbar").classList.add("on"); sysPanel(); return;
+  }
+  const [head, data] = dataUrl.split(",");
+  const mime = (head.match(/:(.*?);/) || [])[1] || "image/jpeg";
+  pendingImg = { data, mime, url: dataUrl }; pendingFile = null;
+  $("attimg").style.display = "block"; $("attimg").src = dataUrl; $("attlabel").textContent = "Immagine pronta";
+  $("attbar").classList.add("on"); sysPanel();
+}
+function resizeToJpeg(srcEl, w, h){
+  const max = 1024, sc = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+  c.getContext("2d").drawImage(srcEl, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.82);
+}
+function grabVideoFrame(){
+  const v = $("camvid"); if (!visionCam || !v.videoWidth) return null;
+  const url = resizeToJpeg(v, v.videoWidth, v.videoHeight);
+  return { data: url.split(",")[1], mime: "image/jpeg", url };
+}
+async function startVisionCam(){
+  if (cam) camToggle(); stopVisionCam();
+  try {
+    visionCam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: visionFacing }, audio: false });
+    $("camvid").srcObject = visionCam; await $("camvid").play();
+    $("cambox").classList.add("on"); sysPanel();
+  } catch(e) {
+    if (visionFacing === "environment") { visionFacing = "user"; return startVisionCam(); }
+    alert("Impossibile aprire la fotocamera: controlla i permessi di Safari.");
+  }
+}
+function stopVisionCam(){
+  if (visionCam) { visionCam.getTracks().forEach(t => t.stop()); visionCam = null; }
+  $("camvid").srcObject = null; $("cambox").classList.remove("on"); sysPanel();
+}
+$("see").onclick = () => { unlockAudio(); if (visionCam) stopVisionCam(); else startVisionCam(); };
+$("q-see").onclick = $("see").onclick;
+$("camclose").onclick = stopVisionCam;
+$("camflip").onclick = () => { visionFacing = visionFacing === "environment" ? "user" : "environment"; startVisionCam(); };
+$("camsnap").onclick = () => { const f = grabVideoFrame(); if (f) setAttachment(f.url); };
+$("attdel").onclick = () => setAttachment(null);
+$("imgbtn").onclick = () => { unlockAudio(); $("imgin").click(); };
+$("imgin").onchange = e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = ""; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => setAttachment(resizeToJpeg(im, im.naturalWidth, im.naturalHeight)); im.src = r.result; };
+  r.readAsDataURL(file);
+};
+$("filebtn").onclick = () => { unlockAudio(); $("filein").click(); };
+$("filein").onchange = e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = ""; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => setAttachment(null, { name: file.name, content: String(r.result || "").slice(0, 18000) });
+  r.readAsText(file);
+};
+
+(async () => {
+  sample = async (prompt, o, img) => {
+    const key = (localStorage.getItem("gkey") || "").trim();
+    if (!key) throw new Error("nokey");
+    const models = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
+    const partsOut = [{ text: prompt }];
+    if (img) partsOut.push({ inlineData: { mimeType: img.mime, data: img.data } });
+    const wantSearch = Boolean(o && o.search) && !img;
+    const maxTok = (o && o.search === false) ? 3000 : 4096;
+    const call = (model, search) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify(Object.assign({ contents: [{ role: "user", parts: partsOut }], generationConfig: { maxOutputTokens: maxTok } }, search ? { tools: [{ google_search: {} }] } : {}))
+    });
+    let r = null, j = null, errMsg = "", fell = false;
+    for (let pass = 0; pass < 2; pass++) {
+      if (pass === 1) await new Promise(res => setTimeout(res, 1100));
+      for (const m of models) {
+        r = await call(m, pass === 0 && wantSearch);
+        if (pass === 0 && wantSearch && (r.status === 400 || r.status === 404 || r.status === 429 || r.status === 503)) { fell = true; r = await call(m, false); }
+        if (r.ok) { j = await r.json(); break; }
+        try { const ej = await r.json(); errMsg = (ej.error && ej.error.message) || ""; } catch(e) {}
+        if (r.status === 401 || (r.status === 400 && /api key/i.test(errMsg)) || (r.status === 403 && /api key/i.test(errMsg))) {
+          localStorage.removeItem("gkey"); throw new Error("auth:" + errMsg);
+        }
+        if (r.status !== 400 && r.status !== 403 && r.status !== 404 && r.status !== 429 && r.status !== 503) break;
+      }
+      if (j) break;
+      if (r && r.status !== 503 && r.status !== 429) break;
+    }
+    if (!r || !r.ok) {
+      if (r && r.status === 429) throw new Error("quota");
+      throw new Error("http:" + (r ? r.status : 0) + ":" + errMsg);
+    }
+    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+    const gm = (j.candidates && j.candidates[0] && j.candidates[0].groundingMetadata) || {};
+    return { text: parts.filter(x => !x.thought).map(x => x.text || "").join("").trim(), sources: (gm.groundingChunks || []).map(c => c.web).filter(Boolean), fell };
+  };
+  sysPanel();
+})();
+
+function unlockAudio(){
+  const wasFirst = !unlockedOnce;
+  unlockedOnce = true;
+  $("tapHint").classList.add("hide");
+  const ac = ensureAC();
+  if (ac) {
+    try { const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } catch(e) {}
+  }
+  if ("speechSynthesis" in window) {
+    try {
+      if (speechSynthesis.speaking) speechSynthesis.cancel();
+      else if ($("vmode").value === "sys") speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+    } catch(e) {}
+  }
+  keepScreenAwake();
+  if (wasFirst) sfx("boot");
+}
+function stopAudio(){
+  if (activeAudioSrc) { try { activeAudioSrc.stop(); } catch(e) {} activeAudioSrc = null; }
+  if ("speechSynthesis" in window) try { speechSynthesis.cancel(); } catch(e) {}
+}
+function b64ToBytes(b64){
+  const bin = atob(b64), len = bin.length, arr = new Uint8Array(len);
+  for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+async function playNaturalAudio(b64, mime, done){
+  const ac = ensureAC(); if (!ac) throw new Error("noac");
+  const bytes = b64ToBytes(b64);
+  let audioBuf;
+  if (/wav|mp3|mpeg|ogg|mp4|aac/i.test(mime || "")) {
+    audioBuf = await ac.decodeAudioData(bytes.buffer.slice(0));
+  } else {
+    const rateMatch = (mime || "").match(/rate=(\d+)/);
+    const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+    const count = Math.floor(bytes.byteLength / 2);
+    audioBuf = ac.createBuffer(1, count, rate);
+    const ch = audioBuf.getChannelData(0), dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    for (let i = 0; i < count; i++) ch[i] = dv.getInt16(i * 2, true) / 32768;
+  }
+  stopAudio();
+  if (ambGain) ambGain.gain.value = 0.08;
+  const src = ac.createBufferSource();
+  src.buffer = audioBuf; src.playbackRate.value = persona === "ultron" ? 0.96 : 1.0;
+  activeAudioSrc = src;
+
+  const comp = ac.createDynamicsCompressor();
+  comp.connect(analyser || ac.destination);
+  if (persona === "ultron") {
+    const low = ac.createBiquadFilter(); low.type = "lowshelf"; low.frequency.value = 140; low.gain.value = 3.5;
+    const mid = ac.createBiquadFilter(); mid.type = "peaking"; mid.frequency.value = 1850; mid.Q.value = 1.0; mid.gain.value = 2.0;
+    src.connect(low); low.connect(mid); mid.connect(comp);
+  } else src.connect(comp);
+
+  src.onended = () => {
+    if (activeAudioSrc === src) activeAudioSrc = null;
+    if (ambGain) ambGain.gain.value = ambNodes ? 0.25 : 0.8;
+    setState("", isContinuous() ? (Date.now() < convUntil ? "conv" : "wake") : "ready");
+    done && done();
+  };
+  setState("speak", "speak");
+  src.start(0);
+}
+async function speakAI(text, done){
+  const key = (localStorage.getItem("gkey") || "").trim();
+  if (!key) return false;
+  const vName = PERSONA[persona].aiVoice, style = PERSONA[persona].style;
+  const bodies = [
+    { contents: [{ role: "user", parts: [{ text, speechMetadata: { style } }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { voice: vName } } } },
+    { contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { voice: vName } } } }
+  ];
+  for (const body of bodies) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${encodeURIComponent(key)}`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body)
+    });
+    if (!r.ok) { if (r.status === 400) continue; return false; }
+    const j = await r.json();
+    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+    const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+    if (audioPart) { aiVoiceFailCount = 0; await playNaturalAudio(audioPart.inlineData.data, audioPart.inlineData.mimeType || "audio/L16;rate=24000", done); return true; }
+  }
+  return false;
+}
+function chiediChiave(){
+  const attuale = localStorage.getItem("gkey") || "";
+  const nuova = window.prompt("Incolla la tua chiave gratuita di Google AI Studio (inizia con AIza...):", attuale);
+  if (nuova === null) return false;
+  const pulita = nuova.trim().replace(/^["']|["']$/g, "");
+  if (pulita) { localStorage.setItem("gkey", pulita); aiVoiceFailCount = 0; sysPanel(); return true; }
+  localStorage.removeItem("gkey"); sysPanel(); return false;
+}
+function loadVoices(){
+  voices = (speechSynthesis.getVoices() || []).filter(v => v.lang && /^(en|it)/i.test(v.lang));
+  const sel = $("voice"), prev = sel.value;
+  const list = voices.filter(v => v.lang.toLowerCase().startsWith(T[L].tts));
+  list.sort((a,b) => score(b) - score(a));
+  sel.innerHTML = "";
+  list.forEach(v => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+  if (prev && list.some(v => v.voiceURI === prev)) sel.value = prev;
+  sysPanel();
+}
+function score(v){
+  let s = 0; const n = v.name.toLowerCase();
+  if (L === "en"){ if (/en[-_]gb/i.test(v.lang)) s += 10; if (/daniel|arthur|oliver|gordon/.test(n)) s += 20; }
+  else { if (/luca|cosimo/.test(n)) s += 20; }
+  if (/premium|enhanced|migliorata|potenziata/.test(n)) s += 5;
+  return s;
+}
+function speakSystem(text, done){
+  if (!("speechSynthesis" in window)) { setState("", isContinuous() ? "wake" : "ready"); done && done(); return; }
+  speechSynthesis.cancel();
+  if (ambGain) ambGain.gain.value = 0.08;
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices.find(x => x.voiceURI === $("voice").value);
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = T[L].sr;
+  u.rate = PERSONA[persona].rate; u.pitch = PERSONA[persona].pitch;
+  u.onstart = () => setState("speak", "speak");
+  const end = () => {
+    if (ambGain) ambGain.gain.value = ambNodes ? 0.25 : 0.8;
+    setState("", isContinuous() ? (Date.now() < convUntil ? "conv" : "wake") : "ready");
+    done && done();
+  };
+  u.onend = end; u.onerror = end;
+  speechSynthesis.speak(u);
+}
+async function speak(text, done){
+  const clean = (text || "").replace(/```[\s\S]*?```/g, "").replace(/[*_#`]/g, "").trim();
+  const toRead = clean || (L === "it" ? "Codice pronto sullo schermo." : "Code ready on screen.");
+  stopRec(); stopAudio();
+  if ($("vmode").value === "ai" && localStorage.getItem("gkey")) {
+    try {
+      setState("think", "speak");
+      const ok = await speakAI(toRead, done);
+      if (ok) return;
+      aiVoiceFailCount++;
+      if (aiVoiceFailCount >= 2) { $("vmode").value = "sys"; localStorage.setItem("uvmode", "sys"); sysPanel(); }
+    } catch(e) { aiVoiceFailCount++; }
+  }
+  speakSystem(toRead, done);
+}
+
+function greet(){
+  if (persona === "ultron") return L === "it" ? "Un altro giorno inizia per la specie umana." : "Another day begins for humanity.";
+  return L === "it" ? "Buongiorno signore, oggi è una splendida giornata." : "Good morning, sir, it is a splendid day.";
+}
+function briefInstr(){
+  const city = localStorage.getItem("jcity") || "-";
+  const wx = city !== "-" ? "1) the weather in " + city + " today" : "1) skip the weather (no city set)";
+  return "\n\nMORNING BRIEFING MODE: today is " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ". Search the web. Greeting already spoken. Give spoken briefing: " + wx + "; 2) world news; 3) Italy news; 4) economy; 5) tech; 6) sport; 7) user interests from memory. Up to 16 sentences, no lists/markdown.";
+}
+function todayKey(){ const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function startBrief(){
+  unlockAudio(); $("morn").style.display = "none";
+  let city = localStorage.getItem("jcity");
+  if (city === null) { city = (window.prompt(L === "it" ? "Città per il meteo (lascia vuoto per saltarlo):" : "City:", "") || "").trim() || "-"; localStorage.setItem("jcity", city); loadWeather(false); }
+  localStorage.setItem("jbrief", todayKey());
+  ask(L === "it" ? "Briefing mattutino" : "Morning briefing", { brief: true });
+}
+$("mgo").addEventListener("click", startBrief);
+$("q-brief").addEventListener("click", startBrief);
+$("mlater").addEventListener("click", () => { $("morn").style.display = "none"; });
+$("mcity").addEventListener("click", () => loadWeather(true));
+(function(){ const h = new Date().getHours(); if (location.hash === "#mattina" || (h >= 5 && h < 12 && localStorage.getItem("jbrief") !== todayKey())) $("morn").style.display = "flex"; })();
+
+const NEWS_RE = /\b(notizie|news|aggiornami|aggiornamento|cosa (sta )?(succede|accade)|ultime|telegiornale|headlines?|update me|what(’|')?s (going on|happening)|briefing)\b/i;
+const NEED_WEB_RE = /\b(notizie|news|meteo|tempo che fa|previsioni|oggi|ieri|domani|prezzo|borsa|partita|classifica|risultato|chi ha vinto|aggiornami|ultime|telegiornale|weather|headlines?|current|latest)\b/i;
+function isNews(q){ return NEWS_RE.test(q); }
+function newsInstr(){
+  return "\n\nNEWS MODE: search web for today's top news (" + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + "). 4-5 key stories, naming outlets, up to 9 sentences, no lists/markdown.";
+}
+function addSources(b, src, warn){
+  const box = document.createElement("div"); box.style.cssText = "margin-top:6px;font-size:12px;color:var(--muted)";
+  if (warn) { const w = document.createElement("div"); w.textContent = "⚠ Ricerca web non disponibile ora: risposta senza dati aggiornati."; box.appendChild(w); }
+  const seen = new Set();
+  (src || []).filter(x => x && x.uri && !seen.has(x.title || x.uri) && seen.add(x.title || x.uri)).slice(0, 5).forEach(x => {
+    const a = document.createElement("a"); a.href = x.uri; a.target = "_blank"; a.rel = "noopener"; a.textContent = "↗ " + (x.title || "fonte");
+    a.style.cssText = "color:var(--a);margin-right:12px;white-space:nowrap"; box.appendChild(a);
+  });
+  if (box.childNodes.length) b.appendChild(box);
+}
+
+let mem = { facts: [], summary: "", n: 0 }, learning = false;
+try { mem = Object.assign(mem, JSON.parse(localStorage.getItem("jmem") || "{}")); } catch(e) {}
+try { history = JSON.parse(localStorage.getItem("jhist") || "[]"); } catch(e) {}
+function updateMemCount(){ $("w-mem").textContent = `${mem.facts.length}/${notes.length}`; }
+function saveMem(){ try { localStorage.setItem("jmem", JSON.stringify(mem)); } catch(e) {} updateMemCount(); }
+function saveHist(){ history = history.slice(-40); try { localStorage.setItem("jhist", JSON.stringify(history)); } catch(e) {} }
+function memBlock(){
+  let m = "\n\nMemoria a lungo termine sull'utente:\n";
+  m += mem.facts.length ? mem.facts.map(f => "- " + f).join("\n") : "- (ancora nulla)";
+  if (mem.summary) m += "\nRiassunto: " + mem.summary;
+  return m;
+}
+async function learn(force){
+  mem.n++;
+  if (learning || !sample || !localStorage.getItem("gkey") || (!force && mem.n % 2)) { saveMem(); return; }
+  learning = true;
+  try {
+    const p = `Aggiorna la memoria sull'utente. FATTI: ${JSON.stringify(mem.facts)} RIASSUNTO: ${mem.summary}\nRECENTI:\n${history.slice(-8).join("\n")}\nTieni solo fatti durevoli (nome, gusti, progetti, preferenze). Rispondi SOLO JSON valido: {"facts":["..."],"summary":"..."}`;
+    const r = await sample(p, { search: false });
+    const m = (r.text || "").match(/\{[\s\S]*\}/);
+    if (m) { const j = JSON.parse(m[0]); if (Array.isArray(j.facts)) { mem.facts = j.facts.filter(x => typeof x === "string" && x.trim()).slice(0, 40); if (typeof j.summary === "string") mem.summary = j.summary.slice(0, 600); } }
+  } catch(e) {}
+  learning = false; saveMem();
+}
+function showMem(){
+  const p = $("memp"); p.classList.add("on"); p.innerHTML = "";
+  const box = document.createElement("div"); box.className = "mbox";
+  const head = document.createElement("div"); head.className = "mhead";
+  head.innerHTML = `<span>MEMORIA A LUNGO TERMINE (${mem.facts.length})</span>`;
+  const close = document.createElement("button"); close.className = "s"; close.textContent = "CHIUDI ✕"; close.onclick = () => p.classList.remove("on");
+  head.appendChild(close); box.appendChild(head);
+  if (!mem.facts.length) { const e = document.createElement("div"); e.className = "card"; e.style.color = "var(--muted)"; e.textContent = "Ancora nulla: parla con me e imparerò."; box.appendChild(e); }
+  mem.facts.forEach((f, i) => {
+    const row = document.createElement("div"); row.className = "card"; row.style.cssText = "display:flex;gap:10px;justify-content:space-between;align-items:center";
+    const t = document.createElement("span"); t.textContent = f;
+    const x = document.createElement("button"); x.className = "s"; x.textContent = "✕"; x.onclick = () => { mem.facts.splice(i, 1); saveMem(); showMem(); };
+    row.append(t, x); box.appendChild(row);
+  });
+  if (mem.summary) { const s2 = document.createElement("div"); s2.className = "card"; s2.style.color = "var(--muted)"; s2.textContent = "Riassunto: " + mem.summary; box.appendChild(s2); }
+  const bar = document.createElement("div"); bar.style.cssText = "display:flex;gap:10px;flex-wrap:wrap";
+  const mk = (label, fn) => { const b = document.createElement("button"); b.className = "s"; b.type = "button"; b.textContent = label; b.onclick = fn; bar.appendChild(b); };
+  mk("🧠 Impara ora", () => { p.classList.remove("on"); learn(true); });
+  mk("🗑️ Cancella tutto", () => { if (confirm("Cancellare tutta la memoria?")) { mem = { facts: [], summary: "", n: 0 }; history = []; saveMem(); saveHist(); showMem(); } });
+  box.appendChild(bar); p.appendChild(box);
+}
+$("q-mem").addEventListener("click", showMem);
+$("q-news").addEventListener("click", () => { unlockAudio(); ask(L === "it" ? "Aggiornami sulle notizie dal mondo" : "Update me on the world news"); });
+saveMem();
+
+function rispostaLocale(q){
+  const s = q.toLowerCase();
+  if (s.includes("ora") || s.includes("ore")) return "Sono le " + new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"}) + ".";
+  if (s.includes("papà") || s.includes("papa") || s.includes("casa")) return persona === "ultron" ? "Bentornato a casa, creatore. Collega la Chiave AI in basso per sbloccare tutta la mia mente." : "Bentornato a casa, signore. Inserisca la Chiave AI in basso per attivarmi.";
+  if (s.includes("ciao") || s.includes("salve") || s.includes("buongiorno")) return persona === "ultron" ? "Salve. Premi Chiave AI in basso per darmi piena coscienza." : "Buongiorno, signore. Prema Chiave AI in basso per attivarmi.";
+  return "Manca la chiave di Google AI Studio. Tocca Chiave AI in basso per collegarmi.";
+}
+
+function handleLocalCommands(q, resumeRec){
+  const low = q.toLowerCase().trim();
+
+  if (/\b(protocollo fantasma|modalit[aà] stealth|blocca sistema|nascondi tutto)\b/i.test(low)) {
+    enterStealth(); return true;
+  }
+  if ($("stealth").classList.contains("on")) {
+    if (/\b(sblocca|apri|buongiorno pap[aà] [eè] a casa)\b/i.test(low)) exitStealth();
+    return true;
+  }
+
+  const tm = low.match(/(?:timer|sveglia|conto alla rovescia|ricordami tra)\s+(?:di\s+)?(\d+)\s*(second[oi]|minut[oi]|or[ae])/i);
+  if (tm) {
+    const val = parseInt(tm[1], 10), unit = tm[2];
+    const mult = unit.startsWith("or") ? 3600 : unit.startsWith("minut") ? 60 : 1;
+    const after = q.split(tm[0])[1] || "";
+    const lbl = after.replace(/^\s*(di|per)\s+/i, "").trim() || `${val} ${unit}`;
+    setTimer(val * mult, lbl);
+    const msg = `Timer avviato per ${val} ${unit}: ${lbl}.`;
+    renderMessage("u", q); renderMessage("j", msg); speak(msg, resumeRec);
+    return true;
+  }
+
+  const nm = q.match(/^(?:prendi nota|annota|salva nota|scrivi nota)[:\s-]*(.+)/i);
+  if (nm && nm[1]) {
+    addNote(nm[1]);
+    const msg = "Nota salvata nell'archivio Stark.";
+    renderMessage("u", q); renderMessage("j", msg); speak(msg, resumeRec);
+    return true;
+  }
+  if (/\b(leggi|mostra|apri)\s+(le\s+mie\s+|le\s+)?note\b/i.test(low)) {
+    renderMessage("u", q);
+    if (!notes.length) { const m = "Non hai ancora salvato nessuna nota."; renderMessage("j", m); speak(m, resumeRec); return true; }
+    const msg = "Ecco le tue ultime note: " + notes.slice(0, 3).map(n => n.text).join(". ");
+    renderMessage("j", msg); $("q-notes").click(); speak(msg, resumeRec);
+    return true;
+  }
+
+  const tr = low.match(/^(?:attiva\s+)?traduci\s+(?:tutto\s+)?in\s+([a-zàèéìòù]+)/i);
+  if (tr) {
+    translateTo = tr[1];
+    const msg = `Modalità traduttore attivata in ${translateTo}. Parla pure.`;
+    renderMessage("u", q); renderMessage("j", msg); setState("", "ready"); speak(msg, resumeRec);
+    return true;
+  }
+  if (translateTo && /\b(ferma|stop|disattiva|esci dal?)\s+traduttor/i.test(low)) {
+    translateTo = "";
+    const msg = "Traduttore simultaneo disattivato.";
+    renderMessage("u", q); renderMessage("j", msg); setState("", "ready"); speak(msg, resumeRec);
+    return true;
+  }
+
+  if (/\b(metti|avvia|accendi)\s+(?:suono\s+)?(reattore|pioggia|focus)\b/i.test(low)) {
+    const k = low.includes("pioggia") ? "rain" : low.includes("focus") ? "focus" : "reactor";
+    startSynthAmbient(k);
+    const msg = "Audio ambientale attivato.";
+    renderMessage("u", q); renderMessage("j", msg); speak(msg, resumeRec);
+    return true;
+  }
+  if (/\b(ferma|spegni|stop)\s+(musica|audio|suono|pioggia)\b/i.test(low)) {
+    stopAmbient();
+    const msg = "Audio ambientale disattivato.";
+    renderMessage("u", q); renderMessage("j", msg); speak(msg, resumeRec);
+    return true;
+  }
+
+  const whHit = webhooks.find(w => low.includes(w.key));
+  if (whHit) {
+    renderMessage("u", q);
+    fetch(whHit.url, { mode: "no-cors" }).then(() => {
+      const msg = `Comando "${whHit.key}" inviato al dispositivo.`;
+      renderMessage("j", msg); speak(msg, resumeRec);
+    }).catch(() => {
+      const msg = `Impossibile raggiungere il webhook di "${whHit.key}".`;
+      renderMessage("j", msg); speak(msg, resumeRec);
+    });
+    return true;
+  }
+
+  const mapM = q.match(/^(?:apri mappe|portami a|naviga verso|indicazioni per)\s+(.+)/i);
+  if (mapM) {
+    const url = "https://maps.apple.com/?q=" + encodeURIComponent(mapM[1].trim());
+    const msg = `Ho preparato il percorso per ${mapM[1].trim()}.`;
+    renderMessage("u", q); renderMessage("j", msg, null, { url, label: "🗺️ Apri in Mappe" });
+    window.open(url, "_blank"); speak(msg, resumeRec); return true;
+  }
+  const ytM = q.match(/^(?:cerca su youtube|metti su youtube|apri youtube)\s+(.+)/i);
+  if (ytM) {
+    const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(ytM[1].trim());
+    const msg = `Ecco la ricerca su YouTube per ${ytM[1].trim()}.`;
+    renderMessage("u", q); renderMessage("j", msg, null, { url, label: "▶️ Apri YouTube" });
+    window.open(url, "_blank"); speak(msg, resumeRec); return true;
+  }
+  const spM = q.match(/^(?:cerca su spotify|metti su spotify|apri spotify)\s+(.+)/i);
+  if (spM) {
+    const url = "https://open.spotify.com/search/" + encodeURIComponent(spM[1].trim());
+    const msg = `Cerco ${spM[1].trim()} su Spotify.`;
+    renderMessage("u", q); renderMessage("j", msg, null, { url, label: "🎵 Apri Spotify" });
+    window.open(url, "_blank"); speak(msg, resumeRec); return true;
+  }
+  const scM = q.match(/^(?:esegui comando|avvia comando|comando rapido)\s+(.+)/i);
+  if (scM) {
+    const url = "shortcuts://run-shortcut?name=" + encodeURIComponent(scM[1].trim());
+    const msg = `Avvio il Comando Rapido "${scM[1].trim()}".`;
+    renderMessage("u", q); renderMessage("j", msg, null, { url, label: "⚡ Esegui Comando Rapido" });
+    window.location.href = url; speak(msg, resumeRec); return true;
+  }
+
+  if (/\b(scansiona|rileva|trova|cerca|quali|che)[\w\s]{0,20}(dispositivi|device|apparati)\b/i.test(low)) {
+    scanDevices(); return true;
+  }
+
+  return false;
+}
+
+async function ask(q, opts){
+  if (!q || busy) return;
+  const resumeRec = () => { if (isContinuous() && unlockedOnce) setTimeout(() => startRec(), 260); };
+  if (!(opts && opts.brief) && handleLocalCommands(q, resumeRec)) return;
+
+  let img = (opts && opts.img) || null;
+  if (!img && (!opts || !opts.brief)) img = pendingImg || (visionCam ? grabVideoFrame() : null);
+  const fileAtt = pendingFile;
+  setAttachment(null);
+
+  const userLabel = fileAtt ? `${q}\n[📄 ${fileAtt.name}]` : q;
+  renderMessage("u", userLabel, img ? img.url : null);
+  if (!sample) { renderMessage("j", T[L].nogo); return; }
+  busy = true; stopRec();
+
+  const fullQ = fileAtt ? `${q}\n\nCONTENUTO DEL FILE "${fileAtt.name}":\n${fileAtt.content}` : q;
+  history.push("User: " + fullQ + (img ? " [ha inviato un'immagine]" : ""));
+  setState("think", "think");
+  const b = renderMessage("j", "…");
+  const now = new Date().toLocaleString(L === "it" ? "it-IT" : "en-GB");
+  const useSearch = !translateTo && Boolean((opts && opts.brief) || isNews(q) || NEED_WEB_RE.test(q));
+  try {
+    const promptBody = translateTo
+      ? sysFor() + "\n\nTesto da tradurre:\n" + q
+      : sysFor() + "\nCurrent local date and time: " + now + memBlock() + "\n\nConversation so far:\n" + history.slice(-12).join("\n") + (opts && opts.brief ? briefInstr() : isNews(q) ? newsInstr() : "") + "\n\nReply now to the user's last message.";
+    const r = await sample(promptBody, { search: useSearch }, img);
+    const a = (opts && opts.brief ? greet() + " " : "") + ((r.text || "").trim() || "…");
+    setAssistantContent(b, a);
+    addSources(b, r.sources, r.fell && useSearch);
+    $("log").scrollTop = $("log").scrollHeight;
+    history.push("Assistant: " + a.replace(/```[\s\S]*?```/g, "[codice generato]"));
+    saveHist(); busy = false; convUntil = Date.now() + 22000;
+    if (!translateTo) setTimeout(learn, 1500);
+    speak(a, resumeRec);
+  } catch(e) {
+    busy = false;
+    const m = (e && e.message) || "";
+    let msg = T[L].err + " (" + m + ")";
+    let voce = "Si è verificato un errore. Controlla il messaggio sullo schermo.";
+    if (m === "nokey") { msg = rispostaLocale(q); voce = msg; }
+    else if (m.startsWith("auth:")) { msg = "Chiave API non valida (" + m.slice(5) + "). Tocca Chiave AI e incolla una chiave di Google AI Studio che inizi con AIza."; voce = "La chiave API non è valida."; }
+    else if (m === "quota") { msg = "Limite di richieste gratuite raggiunto. Riprova tra un minuto."; voce = msg; }
+    else if (m.startsWith("http:503")) { msg = "I server di Google sono momentaneamente intasati (503). Riprova tra qualche secondo."; voce = "I server di Google sono momentaneamente occupati. Riprova tra poco."; }
+    else if (m.startsWith("http:")) { msg = "Errore Google " + m.slice(5); }
+    setAssistantContent(b, msg); setState("", "ready"); speak(voce, resumeRec);
+  }
+}
+
+function matchWake(t){
+  const clean = t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.,!?;:'"’]+/g, " ").replace(/\s+/g, " ").trim();
+  const triggers = ["buongiorno papa e a casa", "papa e a casa", PERSONA[persona].name];
+  for (const tr of triggers) {
+    const idx = clean.indexOf(tr);
+    if (idx !== -1) return { hit: true, rest: clean.slice(idx + tr.length).trim(), wasGreet: tr !== PERSONA[persona].name };
+  }
+  return { hit: false };
+}
+
+function startRec(forceDirect){
+  if (!SR || listening || busy) return;
+  rec = new SR(); rec.lang = T[L].sr; rec.interimResults = false; rec.continuous = isContinuous();
+  rec.onstart = () => {
+    listening = true;
+    const st = listenMode() === "wake" && !forceDirect && Date.now() >= convUntil ? "wake" : "listen";
+    setState("listen", st);
+    if (forceDirect) sfx("listen");
+  };
+  rec.onresult = ev => {
+    const t = ev.results[ev.results.length - 1][0].transcript.trim();
+    if (!t) return;
+    if ($("stealth").classList.contains("on")) {
+      if (matchWake(t).hit || /\bsblocca\b/i.test(t)) exitStealth();
+      return;
+    }
+    if (listenMode() === "wake" && !forceDirect && Date.now() >= convUntil) {
+      const m = matchWake(t);
+      if (!m.hit) return;
+      convUntil = Date.now() + 22000;
+      ask(m.rest || (m.wasGreet ? t : "Sei lì?"));
+    } else {
+      convUntil = Date.now() + 22000;
+      ask(t);
+    }
+  };
+  rec.onerror = (ev) => {
+    listening = false;
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+      renderMessage("j", "Permesso microfono negato: controlla Safari e Dettatura nelle Impostazioni dell'iPad.");
+      $("listenMode").value = "manual"; setState("", "ready"); return;
+    }
+    setState("", "ready");
+  };
+  rec.onend = () => {
+    listening = false;
+    if (isContinuous() && unlockedOnce && !busy) setTimeout(() => startRec(), 350);
+    else if (!busy) setState("", "ready");
+  };
+  try { rec.start(); } catch(e) {}
+}
+function stopRec(){ if (rec) { rec.onend = null; try { rec.stop(); } catch(e) {} } listening = false; }
+
+function firstWake(){ unlockAudio(); if (!listening && !busy) startRec(true); }
+$("tapHint").addEventListener("click", firstWake);
+$("hud").addEventListener("click", () => {
+  unlockAudio(); stopAudio();
+  if (listening) { stopRec(); sfx("stop"); setState("", "ready"); }
+  else { convUntil = Date.now() + 22000; startRec(true); }
+});
+$("cam").addEventListener("click", () => { unlockAudio(); camToggle(); });
+$("listenMode").addEventListener("change", () => { unlockAudio(); stopRec(); if (isContinuous()) startRec(); else setState("", "ready"); });
+$("setkey").addEventListener("click", () => {
+  unlockAudio();
+  if (chiediChiave()) { const msg = "Chiave collegata. Ora possiamo parlare."; renderMessage("j", msg); speak(msg, () => { if (isContinuous()) startRec(); }); }
+});
+$("persona").addEventListener("change", () => {
+  unlockAudio(); persona = $("persona").value; history = []; saveHist(); stopRec();
+  document.documentElement.dataset.persona = persona;
+  $("tag").textContent = PERSONA[persona].tag; document.title = PERSONA[persona].tag;
+  const g = persona === "ultron" ? "Io sono Ultron." : "Sono a sua disposizione, signore.";
+  renderMessage("j", g); speak(g, () => { if (isContinuous() && unlockedOnce) startRec(); });
+});
+$("lang").addEventListener("change", e => { L = e.target.value; stopRec(); loadVoices(); setState("", "ready"); });
+$("vmode").addEventListener("change", () => {
+  unlockAudio(); aiVoiceFailCount = 0; localStorage.setItem("uvmode", $("vmode").value);
+  sysPanel(); speak("Voce unica impostata.");
+});
+$("voice").addEventListener("change", () => { unlockAudio(); sysPanel(); speak("Voce aggiornata."); });
+$("f").addEventListener("submit", e => { e.preventDefault(); unlockAudio(); const v = $("txt").value.trim(); $("txt").value = ""; if (v) ask(v); });
+
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+if (!SR) { $("status").textContent = "Microfono non supportato: usa la tastiera"; $("tapHint").classList.add("hide"); }
+const savedVmode = localStorage.getItem("uvmode");
+if (savedVmode === "ai" || savedVmode === "sys") $("vmode").value = savedVmode;
+$("lang").value = L;
+$("persona").value = persona; document.documentElement.dataset.persona = persona;
+$("tag").textContent = PERSONA[persona].tag; document.title = PERSONA[persona].tag;
+renderMessage("j", "Ultron Mark XI operativo. Tocca una volta il reattore per attivare audio, microfono e schermo sempre acceso.");
+setState("", "ready");
+</script>
+</body>
+</html>
